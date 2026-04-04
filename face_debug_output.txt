@@ -1,0 +1,25 @@
+2026-04-04 22:53:03,820 [INFO] [Config] Loaded 9 settings from database
+2026-04-04 22:53:10,816 [INFO] [Face] \u09b2\u09cb\u09a1: \u09b0\u0995\u09bf\u09ac \u09b9\u09cb\u09b8\u09c7\u09a8 (DL-1234-DHK)
+=== FACE VERIFICATION DEBUG ===
+
+Total drivers: 4
+Face engine loaded drivers: []
+Face engine _known keys: []
+
+Using driver: DL-1234-DHK - রকিব হোসেন
+Face file: DL-1234-DHK.jpg
+
+Step 1: Verify license (via API would work, we already have driver)
+Step 2: Load this single driver's face (as done in /api/login)
+After load_known_faces, _known has: ['DL-1234-DHK']
+Driver license in _known: True
+
+Step 3: Verify face (call verify_from_b64 directly)
+Result: matched=True, confidence=0.91
+Message: মুখ যাচাই সফল (নির্ভরযোগ্যতা: 91%)
+
+Step 4: Test via Flask /api/verify/face endpoint
+Response status: 200
+Response JSON: {'confidence': 0.91, 'message': 'মুখ যাচাই সফল (নির্ভরযোগ্যতা: 91%)', 'ok': True}
+
+=== END ===

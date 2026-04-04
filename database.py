@@ -27,73 +27,81 @@ def get_conn():
 def init_db():
     """ডেটাবেজ টেবিল তৈরি করুন (প্রথমবার)"""
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = get_conn()
-    c = conn.cursor()
+    conn = None
+    try:
+        conn = get_conn()
+        c = conn.cursor()
 
-    # Enable foreign keys
-    conn.execute("PRAGMA foreign_keys = ON")
+        # Enable foreign keys
+        conn.execute("PRAGMA foreign_keys = ON")
 
-    c.executescript("""
-        CREATE TABLE IF NOT EXISTS drivers (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            license     TEXT UNIQUE NOT NULL,
-            name        TEXT NOT NULL,
-            pin_hash    TEXT NOT NULL,
-            vehicle     TEXT NOT NULL,
-            face_file   TEXT,
-            active      INTEGER DEFAULT 1,
-            created_at  TEXT DEFAULT CURRENT_TIMESTAMP
-        );
+        c.executescript("""
+            CREATE TABLE IF NOT EXISTS drivers (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                license     TEXT UNIQUE NOT NULL,
+                name        TEXT NOT NULL,
+                pin_hash    TEXT NOT NULL,
+                vehicle     TEXT NOT NULL,
+                face_file   TEXT,
+                active      INTEGER DEFAULT 1,
+                created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+            );
 
-        CREATE TABLE IF NOT EXISTS sessions (
-            id              INTEGER PRIMARY KEY AUTOINCREMENT,
-            driver_id       INTEGER NOT NULL,
-            date            TEXT NOT NULL,
-            started_at      TEXT,
-            ended_at        TEXT,
-            total_drive_sec INTEGER DEFAULT 0,
-            total_rest_sec  INTEGER DEFAULT 0,
-            weekly_sec      INTEGER DEFAULT 0,
-            status          TEXT DEFAULT 'active',
-            FOREIGN KEY (driver_id) REFERENCES drivers(id)
-        );
+            CREATE TABLE IF NOT EXISTS sessions (
+                id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                driver_id       INTEGER NOT NULL,
+                date            TEXT NOT NULL,
+                started_at      TEXT,
+                ended_at        TEXT,
+                total_drive_sec INTEGER DEFAULT 0,
+                total_rest_sec  INTEGER DEFAULT 0,
+                weekly_sec      INTEGER DEFAULT 0,
+                status          TEXT DEFAULT 'active',
+                FOREIGN KEY (driver_id) REFERENCES drivers(id)
+            );
 
-        CREATE TABLE IF NOT EXISTS logs (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            session_id  INTEGER,
-            driver_id   INTEGER,
-            timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
-            type        TEXT NOT NULL,
-            message     TEXT NOT NULL,
-            FOREIGN KEY (session_id) REFERENCES sessions(id)
-        );
+            CREATE TABLE IF NOT EXISTS logs (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_id  INTEGER,
+                driver_id   INTEGER,
+                timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
+                type        TEXT NOT NULL,
+                message     TEXT NOT NULL,
+                FOREIGN KEY (session_id) REFERENCES sessions(id)
+            );
 
-        CREATE TABLE IF NOT EXISTS login_attempts (
-            id          INTEGER PRIMARY KEY AUTOINCREMENT,
-            license     TEXT,
-            timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
-            success     INTEGER DEFAULT 0,
-            fail_reason TEXT
-        );
+            CREATE TABLE IF NOT EXISTS login_attempts (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                license     TEXT,
+                timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
+                success     INTEGER DEFAULT 0,
+                fail_reason TEXT
+            );
 
-        CREATE TABLE IF NOT EXISTS config (
-            key TEXT PRIMARY KEY,
-            value TEXT NOT NULL
-        );
+            CREATE TABLE IF NOT EXISTS config (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
 
-        -- Insert default configuration (Bangladesh Motor Vehicle Act 1983)
-        INSERT OR IGNORE INTO config (key, value) VALUES
-            ('daily_limit_sec', '28800'),      -- 8 hours in seconds
-            ('cont_limit_sec', '14400'),       -- 4 hours in seconds
-            ('weekly_limit_sec', '172800'),    -- 48 hours in seconds
-            ('rest_required_sec', '1800'),     -- 30 minutes in seconds
-            ('warn_before_sec', '1800'),       -- 30 minutes warning
-            ('warn_weekly_hours', '1');        -- 1 hour warning
-    """)
-    conn.commit()
-    conn.close()
-    logger = logging.getLogger(__name__)
-    logger.info(f"[DB] ডেটাবেজ প্রস্তুত: {DB_PATH}")
+            -- Insert default configuration (Bangladesh Motor Vehicle Act 1983)
+            INSERT OR IGNORE INTO config (key, value) VALUES
+                ('daily_limit_sec', '28800'),      -- 8 hours in seconds
+                ('cont_limit_sec', '14400'),       -- 4 hours in seconds
+                ('weekly_limit_sec', '172800'),    -- 48 hours in seconds
+                ('rest_required_sec', '1800'),     -- 30 minutes in seconds
+                ('warn_before_sec', '1800'),       -- 30 minutes warning
+                ('warn_weekly_hours', '1');        -- 1 hour warning
+        """)
+        conn.commit()
+        logger = logging.getLogger(__name__)
+        logger.info(f"[DB] ডেটাবেজ প্রস্তুত: {DB_PATH}")
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] Initialization failed: {e}")
+        raise
+    finally:
+        if conn:
+            conn.close()
 
 
 # ── Driver Operations ──────────────────────────────────────────────

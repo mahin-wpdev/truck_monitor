@@ -348,11 +348,30 @@ function startScan(){
       const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
       const vid=document.createElement('video');
       vid.srcObject=stream;await vid.play();
-      const cnv=document.createElement('canvas');cnv.width=640;cnv.height=480;
+      // Wait for camera to warm up and frames to become available
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      // Check if video has actual dimensions (camera ready)
+      if (vid.videoWidth === 0 || vid.videoHeight === 0) {
+        throw new Error('Camera not ready - no video frames');
+      }
+      const cnv=document.createElement('canvas');
+      cnv.width=vid.videoWidth;
+      cnv.height=vid.videoHeight;
       cnv.getContext('2d').drawImage(vid,0,0);
-      imageB64=cnv.toDataURL('image/jpeg',0.8);
+      imageB64=cnv.toDataURL('image/jpeg',0.85);
       stream.getTracks().forEach(t=>t.stop());
-    }catch(e){imageB64='camera_unavailable'}
+    }catch(e){
+      console.error('Camera error:', e);
+      imageB64 = '';
+    }
+    if(!imageB64){
+      fb.className='face-box';
+      document.getElementById('fi').textContent='❌';
+      document.getElementById('fl2').textContent='ক্যামেরা অ্যাক্সেস ব্যর্থ';
+      document.getElementById('fs').textContent='ক্যামেরা কানেক্ট করুন আবার চেষ্টা করুন';
+      document.getElementById('fs').style.color='var(--rd)';
+      return;
+    }
     const res=await fetch('/api/verify/face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:loginData.license,image:imageB64})});
     const d=await res.json();
     if(d.ok){

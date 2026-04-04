@@ -92,6 +92,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <a href="#config" class="nav-item" data-section="config">
 <span class="nav-icon">⚙️</span>সেটিংস
 </a>
+	<a href="#arduino" class="nav-item" data-section="arduino"><span class="nav-icon">🔌</span>Arduino টেস্ট</a>
 </nav>
 </aside>
 
@@ -193,7 +194,47 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 </div>
 </section>
 
-<!-- Config Section -->
+  <!-- Arduino Hardware Test Section -->
+  <section id="arduino" class="content-section" style="display:none">
+  <div class="card">
+    <h2>🔌 Arduino হার্ডওয়্যার টেস্ট</h2>
+    <p style="color:var(--mt);font-size:12px;margin-bottom:1rem">
+      COM পোর্ট সিলেক্ট করে Arduino এর সাথে কানেক্ট করুন এবং LED টেস্ট করুন
+    </p>
+
+    <div class="flex" style="gap:0.5rem;align-items:flex-end;margin-bottom:1rem">
+      <div style="flex:1">
+        <label style="display:block;margin-bottom:0.5rem;color:var(--mt);font-size:12px">COM Port</label>
+        <select id="hw-port-select" class="form-control" style="font-size:13px">
+          <option value="">-- পোর্ট সিলেক্ট করুন --</option>
+        </select>
+      </div>
+      <button class="btn btn-blue btn-sm" onclick="connectArduino()" style="margin-bottom:0.75rem">🔗 কানেক্ট</button>
+      <button class="btn btn-blue btn-sm" onclick="refreshPorts()" style="margin-bottom:0.75rem">🔄 রিফ্রেশ</button>
+    </div>
+
+    <div id="hw-status" style="margin-bottom:1rem;padding:0.75rem;background:var(--s2);border-radius:8px;font-size:12px">
+      <strong>স্ট্যাটাস:</strong> <span id="hw-status-text">−−</span>
+    </div>
+
+    <div class="alert" id="hw-alert" style="margin-bottom:1rem"></div>
+
+    <h3 style="margin:1rem 0 0.5rem;font-size:14px;color:var(--ac)">📋 LED কমান্ড টেস্ট</h3>
+    <div class="mg" style="grid-template-columns:repeat(3,1fr);gap:8px">
+      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('green')">🟢 সবুজ</button>
+      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('yellow')">🟡 হলুদ</button>
+      <button class="btn" style="background:#ef4444;color:#fff" onclick="sendHwCmd('red')">🔴 লাল</button>
+      <button class="btn" style="background:#6b7280;color:#fff" onclick="sendHwCmd('off')">⚫ বন্ধ</button>
+      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('flash_red')">🔴 Flash</button>
+      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('pulse_green')">🟢 Pulse</button>
+      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('flash_yellow')">🟡 Flash</button>
+      <button class="btn" style="background:#3b82f6;color:#fff" onclick="sendHwCmd('set_login_success')">✅ Login</button>
+      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('set_error')">❌ Error</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- Config Section -->
 <section id="config" class="content-section" style="display:none">
 <div class="card">
 <div class="flex flex-between mb-2">
@@ -290,6 +331,26 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <input type="number" id="cfg-warn-m" min="0" max="99" value="30" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
 <span>:</span>
 <input type="number" id="cfg-warn-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
+</div>
+<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">🔌 হার্ডওয়্যার কনফিগারেশন</h3>
+<div class="mg">
+  <div class="mc">
+    <div class="ml">Mock Mode</div>
+    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem">
+      <input type="checkbox" id="cfg-mock" style="width:18px;height:18px">
+      <label for="cfg-mock" style="font-size:12px;color:var(--mt)">Enable Mock Mode (সিমুলেশন)</label>
+    </div>
+    <div style="font-size:11px;color:var(--mt);margin-top:0.5rem">
+      When enabled, hardware is simulated. Uncheck to use real Arduino.
+    </div>
+  </div>
+  <div class="mc">
+    <div class="ml">COM Port (Real hardware)</div>
+    <input type="text" id="cfg-port" class="form-control" placeholder="COM3 atau /dev/ttyUSB0" style="font-size:12px;padding:6px">
+    <div style="font-size:11px;color:var(--mt);margin-top:0.5rem">
+      Only used when Mock Mode is disabled.
+    </div>
+  </div>
 </div>
 </div>
 </div>
@@ -657,6 +718,10 @@ function updateWarnFromSlider() {
     const mins = parseFloat(document.getElementById('cfg-warn-slider').value);
     currentConfig.warn = Math.round(mins * 60);
     syncWarnUI();
+
+        // Set hardware config UI
+        document.getElementById('cfg-mock').checked = currentConfig.mock;
+        document.getElementById('cfg-port').value = currentConfig.port || '';
 }
 
 // Input field update functions
@@ -768,7 +833,9 @@ async function loadConfig() {
             cont: data.hours.cont_limit_sec,
             weekly: data.hours.weekly_limit_sec,
             rest: data.hours.rest_required_sec,
-            warn: data.hours.warn_before_sec
+            warn: data.hours.warn_before_sec,
+            mock: data.other.hardware_mock,
+            port: data.other.arduino_port
         };
 
         // Sync all UI elements
@@ -791,7 +858,9 @@ async function saveConfig() {
             cont_limit_sec: currentConfig.cont,
             weekly_limit_sec: currentConfig.weekly,
             rest_required_sec: currentConfig.rest,
-            warn_before_sec: currentConfig.warn
+            warn_before_sec: currentConfig.warn,
+            hardware_mock: currentConfig.mock,
+            arduino_port: currentConfig.port
         };
 
         const res = await fetch('/api/admin/config', {
@@ -819,8 +888,121 @@ async function resetConfig() {
     }
 }
 
-// Add config to nav load
-if (section === 'config') loadConfig();
+// Arduino Hardware Test Functions
+let hwPorts = [];
+let hwCurrentPort = null;
+let hwIsMock = true;
+
+async function refreshPorts() {
+    try {
+        const res = await fetch('/api/hardware/ports');
+        const data = await res.json();
+        hwPorts = data.ports;
+        hwCurrentPort = data.current;
+        hwIsMock = data.mock;
+
+        const select = document.getElementById('hw-port-select');
+        select.innerHTML = '<option value="">-- প্রস্তুত পোর্ট --</option>';
+        data.ports.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.device;
+            opt.textContent = `${p.device} (${p.description})`;
+            if (p.device === data.current) opt.selected = true;
+            select.appendChild(opt);
+        });
+
+        updateHwStatus();
+    } catch (err) {
+        showAlertHw('পোর্ট লিস্ট লোড ব্যর্থ: ' + err.message);
+    }
+}
+
+async function connectArduino() {
+    const port = document.getElementById('hw-port-select').value;
+    if (!port) {
+        showAlertHw('প্রথমে COM পোর্ট সিলেক্ট করুন', 'danger');
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/hardware/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ command: 'connect', port: port })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            hwCurrentPort = data.current_port;
+            hwIsMock = data.is_mock;
+            showAlertHw(data.message, 'success');
+            updateHwStatus();
+        } else {
+            showAlertHw(data.message, 'danger');
+        }
+    } catch (err) {
+        showAlertHw('Connection error: ' + err.message, 'danger');
+    }
+}
+
+async function sendHwCmd(command) {
+    try {
+        const res = await fetch('/api/hardware/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ command: command })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+            showAlertHw(`${command} → ${data.message}`, 'success');
+        } else {
+            showAlertHw(data.message, 'danger');
+        }
+    } catch (err) {
+        showAlertHw('Command failed: ' + err.message, 'danger');
+    }
+}
+
+function updateHwStatus() {
+    const txt = document.getElementById('hw-status-text');
+    if (hwIsMock) {
+        txt.textContent = `🔵 Mock Mode (সিমুলেশন)`;
+        txt.style.color = 'var(--am)';
+    } else if (hwCurrentPort) {
+        txt.textContent = `⚡ Real Hardware — ${hwCurrentPort}`;
+        txt.style.color = 'var(--gn)';
+    } else {
+        txt.textContent = '— কানেক্টেড না —';
+        txt.style.color = 'var(--mt)';
+    }
+}
+
+function showAlertHw(msg, type = 'info') {
+    const el = document.getElementById('hw-alert');
+    el.textContent = msg;
+    el.className = 'alert show ' + (type === 'success' ? 'alert-success' : 'alert-danger');
+    setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+// Auto-load ports when Arduino tab is selected
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+        if (item.dataset.section === 'arduino') {
+            setTimeout(refreshPorts, 100);
+        }
+    });
+});
+
+
+// Hardware config change listeners
+document.getElementById('cfg-mock').addEventListener('change', function() {
+    currentConfig.mock = this.checked;
+});
+document.getElementById('cfg-port').addEventListener('input', function() {
+    currentConfig.port = this.value;
+});
+
 </script>
 </body>
 </html>

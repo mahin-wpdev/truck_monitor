@@ -57,10 +57,9 @@ class HardwareController:
             self.port = self.auto_detect_port()
 
         if not self.port:
-            logger.warning("[HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Mock mode-এ চলছে।")
-            self.mock = True
-            self._connected = True
-            return True
+            logger.error("[HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Connection failed.")
+            self._connected = False
+            return False
 
         try:
             self._ser = serial.Serial(self.port, self.baud, timeout=2)
@@ -73,10 +72,9 @@ class HardwareController:
             logger.info(f"[HW] সংযুক্ত: {self.port} @ {self.baud} baud")
             return True
         except serial.SerialException as e:
-            logger.error(f"[HW] সংযোগ ব্যর্থ: {e} — Mock mode চালু")
-            self.mock = True
-            self._connected = True
-            return True
+            logger.error(f"[HW] সংযোগ ব্যর্থ: {e}")
+            self._connected = False
+            return False
 
     def send(self, command_name):
         """LED কমান্ড পাঠান"""
@@ -91,22 +89,25 @@ class HardwareController:
                 "off": "⚫ সব LED বন্ধ",
                 "flash_red": "🔴🔴 লাল FLASH — Error",
                 "pulse_green": "🟢🟢 সবুজ PULSE — লগইন সফল",
-                "flash_yellow": "🟡🟡 হলুদ FLASH — সময় শেষ",
+                "flash_yellow": "🟡🟡 হলudo FLASH — সময় শেষ",
             }
             logger.info(f"[HW Mock] {state_labels.get(command_name, command_name)}")
             return True
 
+        # Check connection status first
+        if not self._connected or not self._ser or not self._ser.is_open:
+            logger.warning("[HW] Send attempted while not connected")
+            return False
+
         with self._lock:
             try:
-                if self._ser and self._ser.is_open:
-                    self._ser.write(cmd.encode())
-                    self._ser.flush()
-                    time.sleep(0.05)
-                    return True
+                self._ser.write(cmd.encode())
+                self._ser.flush()
+                return True
             except serial.SerialException as e:
-                logger.error(f"[HW] পাঠানো ব্যর্থ: {e}")
+                logger.error(f"[HW] পাঠána ব্যর্থ: {e}")
                 self._connected = False
-        return False
+                return False
 
     def set_driving(self):
         """ড্রাইভিং চলছে — সবুজ"""
@@ -129,10 +130,8 @@ class HardwareController:
         return self.send("flash_red")
 
     def set_login_success(self):
-        """লগইন সফল — সবুজ pulse তারপর সবুজ"""
-        self.send("pulse_green")
-        time.sleep(1.5)
-        return self.send("green")
+        """লগইন সফল — সবুজ pulse (Arduino ends with green ON)"""
+        return self.send("pulse_green")
 
     @property
     def is_connected(self):
@@ -149,7 +148,10 @@ class HardwareController:
     def disconnect(self):
         self.send("off")
         if self._ser and self._ser.is_open:
-            self._ser.close()
+            try:
+                self._ser.close()
+            except Exception as e:
+                logger.warning(f"[HW] Close warning: {e}")
         self._connected = False
         logger.info("[HW] সংযোগ বিচ্ছিন্ন")
 

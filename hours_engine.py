@@ -42,6 +42,8 @@ class HoursEngine:
         self.total_rest_sec  = 0
         self.weekly_sec      = weekly_sec
         self.rest_done_sec   = 0
+        # Store initial daily_sec to avoid double-counting in weekly total
+        self._initial_daily_sec = daily_sec
 
         self._state    = "idle"
         self._lock     = threading.Lock()
@@ -76,7 +78,9 @@ class HoursEngine:
         """এখন গাড়ি চালানো যাবে কিনা"""
         if self.total_drive_sec >= self._daily_limit_sec:
             return False, "দৈনিক {} ঘন্টার সীমা পূর্ণ".format(self._fmt(self._daily_limit_sec))
-        if (self.weekly_sec + self.total_drive_sec) >= self._weekly_limit_sec:
+        # Effective weekly: pre-existing weekly + drive time from current session only
+        current_weekly = self.weekly_sec + (self.total_drive_sec - self._initial_daily_sec)
+        if current_weekly >= self._weekly_limit_sec:
             return False, "সাপ্তাহিক {} ঘন্টার সীমা পূর্ণ".format(self._fmt(self._weekly_limit_sec))
         if self.cont_drive_sec >= self._cont_limit_sec and self.rest_done_sec < self._rest_required_sec:
             return False, "{} একটানা — {} বিশ্রাম প্রয়োজন".format(
@@ -89,18 +93,32 @@ class HoursEngine:
 
     def start_driving(self):
         """ড্রাইভিং শুরু করুন"""
-        ok, reason = self.can_drive()
-        if not ok:
-            self._state = "blocked"
-            self._emit("blocked", {"reason": reason})
-            return False, reason
-
         with self._lock:
+            # State check: must be idle to start driving
+            if self._state == "driving":
+                return False, "Already driving"
+            if self._state == "resting":
+                return False, "Cannot start driving while resting"
+            if self._state != "idle":
+                return False, f"Cannot start driving from state: {self._state}"
+
+            ok, reason = self.can_drive()
+            if not ok:
+                self._state = "blocked"
+                # Emit blocked event outside lock? We'll emit after releasing lock.
+                # But need to capture reason.
+                # We'll release lock, then emit.
+                # But careful: state changed, need to ensure consistent state.
+                # Simpler: emit while holding lock? _emit may call back to main which may try to acquire _session_lock, but that's separate. It's okay.
+                self._emit("blocked", {"reason": reason})
+                return False, reason
+
             self._state = "driving"
             self._running = True
-            self._warned_cont  = self.cont_drive_sec >= self._cont_limit_sec - self._warn_before_sec
+            self._warned_cont = self.cont_drive_sec >= self._cont_limit_sec - self._warn_before_sec
             self._warned_daily = self.total_drive_sec >= self._daily_limit_sec - self._warn_before_sec
 
+        # Start the drive loop thread (handled by _start_thread which also acquires self._lock)
         self._start_thread(self._drive_loop)
         self._emit("driving_started", {})
         logger.info(f"[Hours] ড্রাইভিং শুরু | আজ: {self._fmt(self.total_drive_sec)} | সপ্তাহ: {self._fmt(self.weekly_sec)}")
@@ -118,9 +136,25 @@ class HoursEngine:
     def start_rest(self):
         """বিশ্রাম শুরু করুন"""
         with self._lock:
-            self._running = False  # drive loop বন্ধ
+            # State check: must be driving to start rest
+            if self._state != "driving":
+                return False, "Cannot rest when not driving"
+            if self._state == "resting":
+                return False, "Already resting"
+
+            # Stop the driving loop
+            self._running = False
+            # State transition to resting will happen after a short delay to ensure drive loop exits
+            # We'll release lock temporarily, then reacquire
+            pass
+
+        # Small delay to let the drive loop notice _running = False and exit
         time.sleep(0.1)
+
         with self._lock:
+            # After sleep, ensure we are still in driving state (not changed to idle/blocked)
+            if self._state != "driving":
+                return False, f"Cannot start rest from state {self._state}"
             self._state = "resting"
             self.rest_done_sec = 0
             self._running = True
@@ -128,6 +162,7 @@ class HoursEngine:
         self._start_thread(self._rest_loop)
         self._emit("rest_started", {})
         logger.info("[Hours] বিশ্রাম শুরু")
+        return True, "ok"
 
     def end_day(self):
         """কর্মদিবস শেষ"""
@@ -151,7 +186,8 @@ class HoursEngine:
                     break
                 self.total_drive_sec += 1
                 self.cont_drive_sec  += 1
-                eff_weekly = self.weekly_sec + self.total_drive_sec
+                # Compute effective weekly: pre-existing weekly + current session drive only
+                eff_weekly = self.weekly_sec + (self.total_drive_sec - self._initial_daily_sec)
 
             # ── সীমা লঙ্ঘন ──
             if self.total_drive_sec >= self._daily_limit_sec:
@@ -212,13 +248,19 @@ class HoursEngine:
                 break
 
     def _start_thread(self, target):
+        # Signal any existing thread to stop (under lock)
+        with self._lock:
+            if self._thread and self._thread.is_alive():
+                self._running = False
+        # Wait for it to finish
         if self._thread and self._thread.is_alive():
-            self._running = False
             self._thread.join(timeout=5)
             if self._thread.is_alive():
                 logger.warning("[Hours] Previous thread did not terminate cleanly")
-        self._thread = threading.Thread(target=target, daemon=True)
-        self._thread.start()
+        # Start new thread (protected by lock)
+        with self._lock:
+            self._thread = threading.Thread(target=target, daemon=True)
+            self._thread.start()
 
     def _emit(self, event_type, data):
         if self._on_event:
@@ -231,10 +273,11 @@ class HoursEngine:
 
     def snapshot(self):
         """বর্তমান অবস্থার সম্পূর্ণ তথ্য"""
-        eff_weekly = self.weekly_sec + self.total_drive_sec
+        # Effective weekly: pre-existing weekly + current session drive only (avoid double-counting)
+        current_weekly = self.weekly_sec + (self.total_drive_sec - self._initial_daily_sec)
         daily_pct  = min(100, round(self.total_drive_sec / self._daily_limit_sec * 100))
         cont_pct   = min(100, round(self.cont_drive_sec  / self._cont_limit_sec  * 100))
-        weekly_pct = min(100, round(eff_weekly            / self._weekly_limit_sec * 100))
+        weekly_pct = min(100, round(current_weekly       / self._weekly_limit_sec * 100))
         rest_pct   = min(100, round(self.rest_done_sec   / self._rest_required_sec * 100))
 
         return {
@@ -242,7 +285,7 @@ class HoursEngine:
             "total_drive_sec":  self.total_drive_sec,
             "cont_drive_sec":   self.cont_drive_sec,
             "total_rest_sec":   self.total_rest_sec,
-            "weekly_sec":       eff_weekly,
+            "weekly_sec":       current_weekly,
             "rest_done_sec":    self.rest_done_sec,
             "daily_limit_sec":  self._daily_limit_sec,
             "cont_limit_sec":   self._cont_limit_sec,
@@ -254,7 +297,7 @@ class HoursEngine:
             "rest_pct":         rest_pct,
             "total_drive_fmt":  self._fmt(self.total_drive_sec),
             "cont_drive_fmt":   self._fmt(self.cont_drive_sec),
-            "weekly_fmt":       self._fmt(eff_weekly),
+            "weekly_fmt":       self._fmt(current_weekly),
             "rest_done_fmt":    self._fmt(self.rest_done_sec),
             "limits": {
                 "daily": self._fmt(self._daily_limit_sec),

@@ -85,15 +85,26 @@ class FaceEngine:
         try:
             # Limit image size to prevent DoS (max 10MB)
             MAX_IMAGE_SIZE = 10 * 1024 * 1024
-            img_data = image_data_b64.split(",")[-1]
+            parts = image_data_b64.split(",")
+            if len(parts) < 2:
+                return None, False, "ভুল ইমেজ ফরম্যাট"
+            img_data = parts[-1]
+            if not img_data or len(img_data) == 0:
+                return None, False, "ইমেজ ডেটা খালি"
             if len(img_data) > MAX_IMAGE_SIZE:
-                return None, False, "ইমেজopsyquo;н das too large (max 10MB)"
+                return None, False, "ইমেজ খুব বড় (সর্বোচ্চ 10MB)"
 
             img_bytes = base64.b64decode(img_data)
+            if not img_bytes or len(img_bytes) == 0:
+                return None, False, "ইমেজ ডিকোড করা যায়নি (খালি ডেটা)"
+
             nparr = np.frombuffer(img_bytes, np.uint8)
+            if nparr.size == 0:
+                return None, False, "ইমেজ বাফরে খালি"
+
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
             if img is None:
-                return None, False, "ইমেজ ডিকোড করা যায়নি"
+                return None, False, "ইমেজ ডিকোড করা যায়নি (ভালো ছবি না)"
 
             # OpenCV BGR → RGB
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)

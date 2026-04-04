@@ -74,6 +74,9 @@ def broadcast(event_type, data):
                 q.put_nowait(msg)
             except queue.Full:
                 dead.append(q)
+            except Exception as e:
+                logger.warning(f"[Broadcast] Failed to send to queue: {e}")
+                dead.append(q)
         for q in dead:
             if q in event_queues:
                 event_queues.remove(q)
@@ -159,7 +162,7 @@ def verify_pin():
     fails = count_recent_fails(license_no, minutes=5)
     if fails >= 3:
         hw.set_error()
-        return jsonify(ok=False, message=f"৩ বার ব্যর্থ PIN। {5-fails} মিনিট অপেক্ষা করুন।")
+        return jsonify(ok=False, message="অনেক ব্যর্থ PIN চেষ্টা। ৫ মিনিট অপেক্ষা করুন।")
 
     if hash_pin(pin) != driver["pin_hash"]:
         add_login_attempt(license_no, False, "ভুল PIN")
@@ -202,25 +205,27 @@ def login():
     if not driver:
         return jsonify(ok=False, message="ড্রাইভার পাওয়া যায়নি")
 
-    # আগের session থাকলে শেষ করুন
-    _cleanup_session()
+    # Atomically clean up any existing session and set new session
+    with _session_lock:
+        _cleanup_session()
 
-    # আজকের ও সাপ্তাহিক ড্রাইভিং লোড করুন
-    today_sec  = get_today_drive_sec(driver["id"])
-    weekly_sec = get_weekly_drive_sec(driver["id"])
+        # আজকের ও সাপ্তাহিক ড্রাইভিং লোড করুন
+        today_sec  = get_today_drive_sec(driver["id"])
+        weekly_sec = get_weekly_drive_sec(driver["id"])
 
-    # Session তৈরি
-    sid = create_session(driver["id"], weekly_sec)
+        # Session তৈরি
+        sid = create_session(driver["id"], weekly_sec)
 
-    # HoursEngine তৈরি
-    hours = HoursEngine(
-        config=config,
-        daily_sec=today_sec,
-        weekly_sec=weekly_sec,
-        on_event=on_hours_event,
-    )
+        # HoursEngine তৈরি
+        hours = HoursEngine(
+            config=config,
+            daily_sec=today_sec,
+            weekly_sec=weekly_sec,
+            on_event=on_hours_event,
+        )
 
-    _set_session_values(dict(driver), sid, hours)
+        # Set session values under lock
+        _set_session_values(dict(driver), sid, hours)
 
     # face engine এ এই ড্রাইভার আছে কিনা নিশ্চিত করুন
     face_engine.load_known_faces([dict(driver)])
@@ -241,31 +246,31 @@ def login():
 
 @app.route("/api/logout", methods=["POST"])
 def logout():
-    drv, sid, hours = _get_session_values()
-
-    if hours:
-        hours.end_day()
-        snap = hours.snapshot()
-        if sid and drv:
-            update_session(sid, snap["total_drive_sec"], snap["total_rest_sec"], "completed")
-            add_log(sid, drv["id"], "info",
-                    f"লগআউট — মোট ড্রাইভিং: {snap['total_drive_fmt']}")
-
-    hw.set_off()
     _cleanup_session()
     broadcast("logout", {"message": "লগআউট সম্পন্ন"})
     return jsonify(ok=True)
 
 
 def _cleanup_session():
-    """Thread-safe session cleanup"""
+    """Thread-safe session cleanup: end session, update DB, clear state, turn off hardware."""
+    # Capture and clear session state under lock
     with _session_lock:
-        h = current_session.get("hours")
-        if h:
-            h.end_day()
+        drv = current_session.get("driver")
+        sid = current_session.get("session_id")
+        hours = current_session.get("hours")
+        # Clear immediately to prevent races
         current_session["driver"] = None
         current_session["session_id"] = None
         current_session["hours"] = None
+
+    # End session and update DB outside lock
+    if hours:
+        hours.end_day()
+        if sid and drv:
+            snap = hours.snapshot()
+            update_session(sid, snap["total_drive_sec"], snap["total_rest_sec"], "completed")
+            add_log(sid, drv["id"], "info", f"সেশন শেষ: {snap['total_drive_fmt']}")
+    hw.set_off()
 
 
 def _get_session_values():
@@ -320,7 +325,10 @@ def drive_rest():
     if not hours:
         return jsonify(ok=False, message="লগইন করুন")
 
-    hours.start_rest()
+    ok, reason = hours.start_rest()
+    if not ok:
+        return jsonify(ok=False, message=reason, snapshot=hours.snapshot())
+
     hw.set_warning()
     if drv and sid:
         add_log(sid, drv["id"], "rest", "বিশ্রাম শুরু হয়েছে")
@@ -509,8 +517,8 @@ def delete_driver(license_no):
     if os.path.exists(face_path):
         try:
             os.remove(face_path)
-        except:
-            pass
+        except Exception as e:
+            logger.error(f"[Admin] Failed to remove face file {face_path}: {e}")
 
     face_engine.load_known_faces(get_all_drivers())
     return jsonify(ok=True, message="ড্রাইভার ডিলিট হয়েছে")
@@ -538,11 +546,21 @@ def admin_stats():
 
     conn.close()
 
+    # Calculate server uptime
+    uptime_seconds = int(time.time() - app_start_time)
+    days, rem = divmod(uptime_seconds, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, seconds = divmod(rem, 60)
+    if days > 0:
+        uptime_str = f"{days}d {hours}h {minutes}m"
+    else:
+        uptime_str = f"{hours}:{minutes:02d}:{seconds:02d}"
+
     return jsonify({
         "total_drivers": total_drivers,
         "sessions_today": sessions_today,
         "drive_hours_today": drive_hours,
-        "server_uptime": "N/A",  # Could calculate from process start
+        "server_uptime": uptime_str,
         "face_recognition": "active" if not face_engine.is_mock else "mock",
         "hardware": "mock" if not hw.is_mock else "real"
     })
@@ -594,8 +612,17 @@ def admin_config_set():
             return jsonify(ok=False, message="Invalid face_tolerance"), 400
 
     if 'hardware_mock' in data:
-        val = bool(data['hardware_mock'])
-        config.set('hardware_mock', 1 if val else 0)
+        val = data['hardware_mock']
+        # Proper boolean conversion
+        if isinstance(val, bool):
+            bool_val = val
+        elif isinstance(val, int):
+            bool_val = val == 1
+        elif isinstance(val, str):
+            bool_val = val.lower() in ('1', 'true', 'yes', 'on')
+        else:
+            bool_val = bool(val)
+        config.set('hardware_mock', 1 if bool_val else 0)
         changed.append('hardware_mock')
 
     if 'arduino_port' in data:
@@ -604,6 +631,20 @@ def admin_config_set():
 
     if changed:
         logger.info(f"[Config] Updated: {', '.join(changed)}")
+        # Apply hardware configuration changes to running controller
+        if 'hardware_mock' in changed or 'arduino_port' in changed:
+            new_mock = config.get_bool('hardware_mock')
+            hw.mock = new_mock
+            if not new_mock:
+                # Switching to real hardware - set port and try to connect
+                new_port = config.get('arduino_port', '')
+                if new_port and new_port != hw.port:
+                    hw.port = new_port
+                hw.connect()
+            else:
+                # Switching to mock - disconnect real hardware if connected
+                if hw._connected:
+                    hw.disconnect()
         return jsonify(ok=True, message="কনফিগ আপডেট হয়েছে", changed=changed)
     else:
         return jsonify(ok=False, message="কোনো ফিল্ড আপডেট করা হয়নি")
@@ -617,6 +658,14 @@ def admin_config_reset():
     for key, val in defaults.items():
         config.set(key, val)
     logger.info("[Config] Reset to defaults")
+    # Apply hardware settings from reset defaults
+    hw.mock = config.get_bool('hardware_mock')
+    if not hw.mock:
+        hw.port = config.get('arduino_port', '')
+        hw.connect()
+    else:
+        if hw._connected:
+            hw.disconnect()
     return jsonify(ok=True, message="ডিফল্টে রিসেট হয়েছে", config=config.to_dict())
 
 
@@ -629,6 +678,67 @@ def admin_dashboard():
 @app.route("/api/hardware/ports")
 def hw_ports():
     return jsonify(ports=hw.list_ports(), current=hw.port, mock=hw.is_mock)
+
+
+@app.route("/api/hardware/test", methods=["POST"])
+def hardware_test():
+    """Test Arduino connection and manually trigger LED commands"""
+    data = request.json or {}
+    command = data.get("command", "test")
+    port = data.get("port")
+
+    result = {
+        "success": False,
+        "message": "",
+        "current_port": hw.port,
+        "is_mock": hw.is_mock,
+    }
+
+    try:
+        # If port is specified, try to connect to it
+        if port and port != hw.port:
+            hw.port = port
+            hw.connect()
+            result["current_port"] = hw.port
+            result["is_mock"] = hw.is_mock
+
+        if hw.is_mock:
+            result["success"] = True
+            result["message"] = f"Mock mode: Command '{command}' would be sent to Arduino"
+            # Send the command to see mock output
+            if command != "test":
+                if command == "set_login_success":
+                    hw.set_login_success()
+                elif command == "set_error":
+                    hw.set_error()
+                else:
+                    hw.send(command)
+        else:
+            # Real hardware - send actual command
+            if command == "connect":
+                hw.connect()
+                result["success"] = hw.is_connected
+                result["message"] = f"Connected to {hw.port}" if hw.is_connected else "Connection failed"
+            elif command == "set_login_success":
+                success = hw.set_login_success()
+                result["success"] = success
+                result["message"] = "Sent login success pulse" if success else "Failed to send login pulse"
+            elif command == "set_error":
+                success = hw.set_error()
+                result["success"] = success
+                result["message"] = "Sent error flash" if success else "Failed to send error flash"
+            elif command in hw.LED_COMMANDS:
+                success = hw.send(command)
+                result["success"] = success
+                result["message"] = f"Sent '{command}' to Arduino" if success else "Failed to send command"
+            else:
+                result["message"] = f"Unknown command: {command}"
+
+    except Exception as e:
+        result["message"] = f"Error: {str(e)}"
+        logger.error(f"[Hardware Test] {e}")
+
+    return jsonify(result)
 
 
 @app.route("/api/health")
