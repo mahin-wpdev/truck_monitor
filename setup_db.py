@@ -6,6 +6,10 @@ import hashlib
 import os
 import sys
 
+# Ensure UTF-8 output on Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 sys.path.insert(0, os.path.dirname(__file__))
 from database import init_db, add_driver, get_all_drivers
 

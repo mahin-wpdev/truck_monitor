@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>এডমিন ড্যাশবোর্ড - ট্রাক মনিটর</title>
+<style>
+:root{--bg:#0a0f1a;--s1:#111827;--s2:#1a2333;--s3:#243044;--br:rgba(255,255,255,.08);--br2:rgba(255,255,255,.15);--tx:#f0f4ff;--mt:#7a8aaa;--ac:#3b82f6;--ac2:#1d4ed8;--gn:#22c55e;--gd:#166534;--am:#f59e0b;--rd:#ef4444;--rx:#991b1b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,sans-serif;min-height:100vh}
+header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.25rem;font-weight:600;color:var(--ac)}
+.logo span{color:var(--mt);font-size:.9rem;margin-left:.75rem}
+.container{display:grid;grid-template-columns:260px 1fr;gap:1.5rem;padding:1.5rem;max-width:1600px;margin:0 auto}
+.sidebar{background:var(--s1);border-radius:12px;padding:1.25rem;height:fit-content;position:sticky;top:1.5rem}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:8px;color:var(--mt);text-decoration:none;margin-bottom:.5rem;transition:all .2s}
+.nav-item:hover{background:var(--s2);color:var(--tx)}
+.nav-item.active{background:var(--ac2);color:#fff}
+.nav-icon{font-size:1.25rem}
+.main{padding:0}
+.card{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.card h2{font-size:1.1rem;margin-bottom:1rem;color:var(--tx);display:flex;align-items:center;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:var(--s2);border:1px solid var(--br);border-radius:10px;padding:1.25rem}
+.stat-label{font-size:.85rem;color:var(--mt);margin-bottom:.5rem}
+.stat-value{font-size:1.75rem;font-weight:700;color:var(--ac)}
+.stat-value.green{color:var(--gn)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:.875rem;border-bottom:1px solid var(--br)}
+.table th{color:var(--mt);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.table tbody tr:hover{background:var(--s2)}
+.table .badge{display:inline-block;padding:.25rem .6rem;border-radius:99px;font-size:.75rem;font-weight:600}
+.badge.green{background:rgba(34,197,94,.2);color:#86efac}
+.badge.yellow{background:rgba(245,158,11,.2);color:#fcd34d}
+.badge.red{background:rgba(239,68,68,.2);color:#fca5a5}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.25rem;border:none;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-blue{background:var(--ac2);color:#fff}
+.btn-blue:hover{background:var(--ac)}
+.btn-green{background:var(--gd);color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-red{background:var(--rx);color:#fff}
+.btn-red:hover{background:#b91c1c}
+.btn-sm{padding:.4rem .75rem;font-size:.8rem}
+.mt-2{margin-top:1.5rem}
+.mb-2{margin-bottom:1rem}
+.flex{display:flex;align-items:center;gap:1rem}
+.flex-between{justify-content:space-between}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;margin-bottom:.5rem;color:var(--mt);font-size:.9rem}
+.form-control{width:100%;padding:.75rem;background:var(--s2);border:1px solid var(--br);border-radius:8px;color:var(--tx);font-size:.9rem;font-family:inherit}
+.form-control:focus{border-color:var(--ac);outline:none}
+.alert{padding:.875rem 1rem;border-radius:8px;margin-bottom:1rem;display:none}
+.alert.show{display:block}
+.alert-success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.alert-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-content{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.face-preview{width:150px;height:150px;background:var(--s2);border:2px dashed var(--br);border-radius:8px;display:flex;align-items:center;justify-content:center;margin:1rem auto;cursor:pointer;overflow:hidden}
+.face-preview img{width:100%;height:100%;object-fit:cover}
+.face-preview input{display:none}
+.logs-container{max-height:400px;overflow-y:auto;font-family:'Courier New',monospace;font-size:.85rem}
+.log-entry{padding:.5rem;border-bottom:1px solid var(--br);display:flex;gap:1rem}
+.log-time{color:var(--mt);min-width:120px}
+.log-type{font-weight:600;min-width:80px}
+.log-type.INFO{color:var(--ac)}
+.log-type.WARNING{color:var(--am)}
+.log-type.ERROR{color:var(--rd)}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🚛 ট্রাক ড্রাইভার মনিটর <span>｜ এডমিন প্যানেল</span></div>
+<a href="/" class="btn btn-blue btn-sm">← Bhat Ghar</a>
+</header>
+
+<div class="container">
+<aside class="sidebar">
+<nav>
+<a href="#drivers" class="nav-item active" data-section="drivers">
+<span class="nav-icon">👥</span>ড্রাইভার তালিকা
+</a>
+<a href="#add-driver" class="nav-item" data-section="add-driver">
+<span class="nav-icon">➕</span>নতুন ড্রাইভার
+</a>
+<a href="#stats" class="nav-item" data-section="stats">
+<span class="nav-icon">📊</span>সিস্টেম স্ট্যাট
+</a>
+<a href="#logs" class="nav-item" data-section="logs">
+<span class="nav-icon">📋</span>লগ চেক
+</a>
+<a href="#config" class="nav-item" data-section="config">
+<span class="nav-icon">⚙️</span>সেটিংস
+</a>
+</nav>
+</aside>
+
+<main class="main">
+<!-- Drivers Section -->
+<section id="drivers" class="content-section">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>ড্রাইভার তালিকা</h2>
+<button class="btn btn-blue btn-sm" onclick="refreshDrivers()">🔄 রিফ্রেশ</button>
+</div>
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr>
+<th>লাইসেন্স</th>
+<th>নাম</th>
+<th>যান</th>
+<th>মুখ ছবি</th>
+<th>স্ট্যাটস</th>
+<th>অ্যাকশন</th>
+</tr>
+</thead>
+<tbody id="drivers-table">
+<tr><td colspan="6">লোড হচ্ছে...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Add Driver Section -->
+<section id="add-driver" class="content-section" style="display:none">
+<div class="card">
+<h2>নতুন ড্রাইভার যোগ করুন</h2>
+<form id="add-driver-form">
+<div class="form-group">
+<label>লাইসেন্স নম্বর</label>
+<input type="text" class="form-control" name="license" placeholder="যেমন: DL-1234-DHK" required>
+</div>
+<div class="form-group">
+<label>ড্রাইভার নাম</label>
+<input type="text" class="form-control" name="name" placeholder="রকিব হোসেন" required>
+</div>
+<div class="form-group">
+<label>PIN (৪ ডিজিট)</label>
+<input type="text" class="form-control" name="pin" pattern="\d{4}" maxlength="4" placeholder="1234" required>
+</div>
+<div class="form-group">
+<label>যান নম্বর</label>
+<input type="text" class="form-control" name="vehicle" placeholder="ঢাকা-মেট্রো- ট-১১-৭৭৪৩" required>
+</div>
+<button type="submit" class="btn btn-green">➕ যোগ করুন</button>
+</form>
+<div id="add-driver-alert" class="alert"></div>
+</div>
+</section>
+
+<!-- Stats Section -->
+<section id="stats" class="content-section" style="display:none">
+<div class="card">
+<h2>সিস্টেম স্ট্যাটস</h2>
+<div class="stats" id="stats-grid">
+<div class="stat">
+<div class="stat-label">টোটাল ড্রাইভার</div>
+<div class="stat-value" id="stat-total-drivers">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">আজের সেশন</div>
+<div class="stat-value" id="stat-sessions-today">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">আজে ડ્રાઇવ થયેલો (ঘণ্টা)</div>
+<div class="stat-value" id="stat-drive-hours">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">ফেস রিকগ್ನিশন</div>
+<div class="stat-value" id="stat-face">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">হার্ডওয়্যার</div>
+<div class="stat-value" id="stat-hardware">-</div>
+</div>
+</div>
+<button class="btn btn-blue" onclick="loadStats()">📊 রিফ্রেশ</button>
+</div>
+</section>
+
+<!-- Logs Section -->
+<section id="logs" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>সিস্টেম লগ</h2>
+<button class="btn btn-blue btn-sm" onclick="loadLogs()">🔄 রিফ্রেশ</button>
+</div>
+<div class="logs-container" id="logs-list">
+লোড হচ্ছে...
+</div>
+</div>
+</section>
+
+<!-- Config Section -->
+<section id="config" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>সিস্টেম কনফিগারেশন</h2>
+<button class="btn btn-blue btn-sm" onclick="loadConfig()">🔄 রিফ্রেশ</button>
+</div>
+<div id="config-alert" class="alert"></div>
+
+<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা (ঘণ্টা)</h3>
+<div class="mg">
+<div class="mc">
+<div class="ml">দৈনিক সীমা</div>
+<div class="mv" id="cfg-daily">-</div>
+<input type="range" id="cfg-daily-slider" min="1" max="12" step="0.5" value="8" oninput="document.getElementById('cfg-daily-val').textContent = this.value + 'h'; updateDailySec()">
+<div style="text-align:center;margin-top:.5rem">
+<button class="btn btn-blue btn-sm" onclick="decreaseDaily()">-</button>
+<span id="cfg-daily-val" style="margin:0 .5rem;font-weight:600">8h</span>
+<button class="btn btn-blue btn-sm" onclick="increaseDaily()">+</button>
+</div>
+</div>
+
+<div class="mc">
+<div class="ml">একটানা সর্বোচ্চ</div>
+<div class="mv" id="cfg-cont">-</div>
+<input type="range" id="cfg-cont-slider" min="1" max="8" step="0.5" value="4" oninput="document.getElementById('cfg-cont-val').textContent = this.value + 'h'; updateContSec()">
+<div style="text-align:center;margin-top:.5rem">
+<button class="btn btn-blue btn-sm" onclick="decreaseCont()">-</button>
+<span id="cfg-cont-val" style="margin:0 .5rem;font-weight:600">4h</span>
+<button class="btn btn-blue btn-sm" onclick="increaseCont()">+</button>
+</div>
+</div>
+
+<div class="mc">
+<div class="ml">সাপ্তাহিক সীমা</div>
+<div class="mv" id="cfg-weekly">-</div>
+<input type="range" id="cfg-weekly-slider" min="12" max="60" step="1" value="48" oninput="document.getElementById('cfg-weekly-val').textContent = this.value + 'h'; updateWeeklySec()">
+<div style="text-align:center;margin-top:.5rem">
+<button class="btn btn-blue btn-sm" onclick="decreaseWeekly()">-</button>
+<span id="cfg-weekly-val" style="margin:0 .5rem;font-weight:600">48h</span>
+<button class="btn btn-blue btn-sm" onclick="increaseWeekly()">+</button>
+</div>
+</div>
+</div>
+
+<h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">💤 forceful</h3>
+<div class="mg">
+<div class="mc">
+<div class="ml">বাধ্যতামূলক বিশ্রাম সময়</div>
+<div class="mv" id="cfg-rest">-</div>
+<input type="range" id="cfg-rest-slider" min="10" max="60" step="5" value="30" oninput="document.getElementById('cfg-rest-val').textContent = this.value + 'm'; updateRestSec()">
+<div style="text-align:center;margin-top:.5rem">
+<button class="btn btn-blue btn-sm" onclick="decreaseRest()">-</button>
+<span id="cfg-rest-val" style="margin:0 .5rem;font-weight:600">30m</span>
+<button class="btn btn-blue btn-sm" onclick="increaseRest()">+</button>
+</div>
+</div>
+
+<div class="mc">
+<div class="ml">সতর্কতা (এডভান্স)</div>
+<div class="mv" id="cfg-warn">-</div>
+<input type="range" id="cfg-warn-slider" min="5" max="60" step="5" value="30" oninput="document.getElementById('cfg-warn-val').textContent = this.value + 'm'; updateWarnSec()">
+<div style="text-align:center;margin-top:.5rem">
+<button class="btn btn-blue btn-sm" onclick="decreaseWarn()">-</button>
+<span id="cfg-warn-val" style="margin:0 .5rem;font-weight:600">30m</span>
+<button class="btn btn-blue btn-sm" onclick="increaseWarn()">+</button>
+</div>
+</div>
+</div>
+
+<div class="mt-2">
+<button class="btn btn-green" onclick="saveConfig()">💾 সংরক্ষণ করুন</button>
+<button class="btn btn-red" onclick="resetConfig()">🔄 ডিফল্টে রিসেট</button>
+</div>
+</div>
+</section>
+</main>
+</div>
+
+<!-- Modal: Register Face -->
+<div class="modal" id="face-modal">
+<div class="modal-content">
+<h2 class="mb-2">মুখ নিবন্ধন করুন</h2>
+<p id="face-driver-name" style="color:var(--mt);margin-bottom:1rem"></p>
+
+<div class="flex" style="gap:.5rem;margin-bottom:1rem">
+<button type="button" class="btn btn-blue btn-sm" onclick="startWebcam()">📸 ওয়েবক্যাম</button>
+<button type="button" class="btn btn-blue btn-sm" onclick="document.getElementById('face-input').click()">📁 ফাইল</button>
+<button type="button" class="btn btn-red btn-sm" onclick="stopWebcam()" id="stop-cam-btn" style="display:none">🛑 বন্ধ</button>
+</div>
+
+<video id="webcam-video" autoplay playsinline style="width:100%;max-height:300px;background:#000;border-radius:8px;display:none;margin-bottom:1rem"></video>
+
+<div class="face-preview" id="face-preview" onclick="document.getElementById('face-input').click()">
+<img id="preview-img" style="display:none">
+<span id="preview-placeholder" style="color:var(--mt);font-size:.9rem">📷 ছবি আপলোড করুন</span>
+<input type="file" id="face-input" accept="image/*" onchange="previewFace(event)">
+</div>
+
+<div id="face-alert" class="alert"></div>
+
+<div class="flex" style="margin-top:1rem;justify-content:flex-end">
+<button class="btn btn-red" onclick="closeFaceModal()">বাতিল</button>
+<button class="btn btn-green" onclick="saveFace()">💾 সংরক্ষণ</button>
+</div>
+</div>
+</div>
+
+<script>
+const API_BASE = '/api';
+let currentDriverLicense = null;
+
+// Navigation
+document.querySelectorAll('.nav-item').forEach(item => {
+item.addEventListener('click', (e) => {
+e.preventDefault();
+const section = item.dataset.section;
+document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+document.getElementById(section).style.display = 'block';
+document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+item.classList.add('active');
+
+if (section === 'drivers') refreshDrivers();
+if (section === 'stats') loadStats();
+if (section === 'logs') loadLogs();
+});
+});
+
+// Drivers
+async function refreshDrivers() {
+const res = await fetch('/api/admin/drivers');
+const data = await res.json();
+const tbody = document.getElementById('drivers-table');
+if (!data.drivers || data.drivers.length === 0) {
+tbody.innerHTML = '<tr><td colspan="6">কোনো ড্রাইভার নেই</td></tr>';
+return;
+}
+tbody.innerHTML = data.drivers.map(d => `
+<tr>
+<td><code style="color:var(--ac)">${d.license}</code></td>
+<td>${d.name}</td>
+<td>${d.vehicle}</td>
+<td>${d.face_file ? '<span class="badge green">✅ আছে</span>' : '<span class="badge yellow">❌ নেই</span>'}</td>
+<td>${d.active ? '<span class="badge green">সক্রিয়</span>' : '<span class="badge red">নিষ্ক্রিয়</span>'}</td>
+<td>
+<button class="btn btn-blue btn-sm" onclick="openFaceModal('${d.license}', '${d.name}')">📷 মুখ যোগ</button>
+<button class="btn btn-red btn-sm" onclick="deleteDriver('${d.license}')">🗑️ ডিলিট</button>
+</td>
+</tr>
+`).join('');
+}
+
+async function deleteDriver(license) {
+if (!confirm(`নিশ্চিত: ${license} ড্রাইভার ডিলিট করবেন?`)) return;
+const res = await fetch(`/api/admin/delete_driver/${license}`, { method: 'DELETE' });
+const data = await res.json();
+alert(data.message);
+if (data.ok) refreshDrivers();
+}
+
+// Face Registration
+function openFaceModal(license, name) {
+currentDriverLicense = license;
+document.getElementById('face-driver-name').textContent = `ড্রাইভার: ${name} (${license})`;
+document.getElementById('preview-img').style.display = 'none';
+document.getElementById('preview-placeholder').style.display = 'block';
+document.getElementById('webcam-video').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'none';
+stopWebcam(); // Ensure any previous stream is stopped
+document.getElementById('face-alert').className = 'alert';
+document.getElementById('face-modal').classList.add('show');
+}
+
+function closeFaceModal() {
+stopWebcam();
+document.getElementById('face-modal').classList.remove('show');
+currentDriverLicense = null;
+}
+
+function previewFace(e) {
+const file = e.target.files[0];
+if (!file) return;
+stopWebcam();
+const reader = new FileReader();
+reader.onload = (evt) => {
+document.getElementById('preview-img').src = evt.target.result;
+document.getElementById('preview-img').style.display = 'block';
+document.getElementById('preview-placeholder').style.display = 'none';
+};
+reader.readAsDataURL(file);
+}
+
+let webcamStream = null;
+
+async function startWebcam() {
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+webcamStream = stream;
+const video = document.getElementById('webcam-video');
+video.srcObject = stream;
+video.style.display = 'block';
+document.getElementById('preview-img').style.display = 'none';
+document.getElementById('preview-placeholder').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'inline-flex';
+showAlert('face-alert', 'ওয়েবক্যাম চালু। ক্যাপচার বাটনে ক্লিক করুন (নিষ্ক্রিয় করতে ফটো তোলুন)', 'info');
+} catch (err) {
+showAlert('face-alert', 'ওয়েবক্যাম অ্যাক্সেস নিয়ে সমস্যা: ' + err.message, 'danger');
+}
+}
+
+function stopWebcam() {
+if (webcamStream) {
+webcamStream.getTracks().forEach(track => track.stop());
+webcamStream = null;
+document.getElementById('webcam-video').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'none';
+}
+}
+
+// Capture photo from webcam
+document.getElementById('webcam-video').addEventListener('click', function() {
+if (!webcamStream) return;
+const video = this;
+const canvas = document.createElement('canvas');
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(video, 0, 0);
+const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+document.getElementById('preview-img').src = dataUrl;
+document.getElementById('preview-img').style.display = 'block';
+document.getElementById('preview-placeholder').style.display = 'none';
+showAlert('face-alert', 'ফটো ক্যাপচার হয়েছে। সংরক্ষণ করতে Bengals Save বাটনে ক্লিক করুন', 'success');
+});
+
+async function saveFace() {
+if (!currentDriverLicense) return;
+const img = document.querySelector('#face-preview img');
+if (!img) {
+showAlert('face-alert', 'কোনো ছবি নির্বাচন করা হয়নি', 'danger');
+return;
+}
+const res = await fetch('/api/admin/register_face', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ license: currentDriverLicense, image: img.src })
+});
+const data = await res.json();
+showAlert('face-alert', data.message, data.ok ? 'success' : 'danger');
+if (data.ok) {
+setTimeout(() => {
+closeFaceModal();
+refreshDrivers();
+}, 1000);
+}
+}
+function showAlert(id, msg, type) {
+const el = document.getElementById(id);
+el.textContent = msg;
+el.className = `alert show ${type === 'success' ? 'alert-success' : 'alert-danger'}`;
+}
+
+// Stats
+async function loadStats() {
+const res = await fetch('/api/admin/stats');
+const data = await res.json();
+document.getElementById('stat-total-drivers').textContent = data.total_drivers;
+document.getElementById('stat-sessions-today').textContent = data.sessions_today;
+document.getElementById('stat-drive-hours').textContent = data.drive_hours_today;
+document.getElementById('stat-face').textContent = data.face_recognition === 'active' ? '✅ সক্রিয়' : '⚪ Mock';
+document.getElementById('stat-face').className = 'stat-value ' + (data.face_recognition === 'active' ? 'green' : '');
+document.getElementById('stat-hardware').textContent = data.hardware === 'real' ? '⚡ Real' : '🔵 Mock';
+document.getElementById('stat-hardware').className = 'stat-value ' + (data.hardware === 'real' ? 'green' : '');
+}
+
+// Logs
+async function loadLogs() {
+const res = await fetch('/api/admin/logs?limit=50');
+const data = await res.json();
+const container = document.getElementById('logs-list');
+if (!data.logs || data.logs.length === 0) {
+container.innerHTML = 'কোনো লোগ নেই';
+return;
+}
+container.innerHTML = data.logs.map(l => `
+<div class="log-entry">
+<div class="log-time">${new Date(l.timestamp).toLocaleString('bn-BD')}</div>
+<div class="log-type ${l.type}">${l.type}</div>
+<div>${l.message} ${l.license ? `(${l.license})` : ''}</div>
+</div>
+`).join('');
+}
+
+// Form: Add Driver
+document.getElementById('add-driver-form').addEventListener('submit', async (e) => {
+e.preventDefault();
+const formData = new FormData(e.target);
+const data = {
+license: formData.get('license'),
+name: formData.get('name'),
+pin: formData.get('pin'),
+vehicle: formData.get('vehicle')
+};
+const res = await fetch('/api/admin/add_driver', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify(data)
+});
+const result = await res.json();
+alert(result.message);
+if (result.ok) {
+e.target.reset();
+refreshDrivers();
+}
+});
+
+// Initial load
+refreshDrivers();
+loadStats();
+</script>
+
+// ── Configuration Management ─────────────────────────────────────
+
+let currentConfig = {};
+
+async function loadConfig() {
+try {
+const res = await fetch('/api/admin/config');
+const data = await res.json();
+currentConfig = {
+daily: data.hours.daily_limit_sec,
+cont: data.hours.cont_limit_sec,
+weekly: data.hours.weekly_limit_sec,
+rest: data.hours.rest_required_sec,
+warn: data.hours.warn_before_sec
+};
+
+// Update display
+updateConfigDisplay();
+
+// Update sliders
+document.getElementById('cfg-daily-slider').value = currentConfig.daily / 3600;
+document.getElementById('cfg-cont-slider').value = currentConfig.cont / 3600;
+document.getElementById('cfg-weekly-slider').value = currentConfig.weekly / 3600;
+document.getElementById('cfg-rest-slider').value = currentConfig.rest / 60;
+document.getElementById('cfg-warn-slider').value = currentConfig.warn / 60;
+
+showAlert('config-alert', 'কনফিগ লোড হয়েছে', 'success');
+} catch (err) {
+showAlert('config-alert', 'লোড ব্যর্থ: ' + err.message, 'danger');
+}
+}
+
+function updateConfigDisplay() {
+document.getElementById('cfg-daily').textContent = formatHrs(currentConfig.daily);
+document.getElementById('cfg-cont').textContent = formatHrs(currentConfig.cont);
+document.getElementById('cfg-weekly').textContent = formatHrs(currentConfig.weekly);
+document.getElementById('cfg-rest').textContent = formatHrs(currentConfig.rest);
+document.getElementById('cfg-warn').textContent = formatHrs(currentConfig.warn);
+
+document.getElementById('cfg-daily-val').textContent = (currentConfig.daily/3600).toFixed(1).replace('.0','') + 'h';
+document.getElementById('cfg-cont-val').textContent = (currentConfig.cont/3600).toFixed(1).replace('.0','') + 'h';
+document.getElementById('cfg-weekly-val').textContent = (currentConfig.weekly/3600).toFixed(0) + 'h';
+document.getElementById('cfg-rest-val').textContent = (currentConfig.rest/60).toFixed(0) + 'm';
+document.getElementById('cfg-warn-val').textContent = (currentConfig.warn/60).toFixed(0) + 'm';
+}
+
+function formatHrs(seconds) {
+const h = Math.floor(seconds / 3600);
+const m = Math.floor((seconds % 3600) / 60);
+return `${h}:${m.toString().padStart(2, '0')}:00`;
+}
+
+function updateDailySec() {
+const hrs = parseFloat(document.getElementById('cfg-daily-slider').value);
+currentConfig.daily = hrs * 3600;
+}
+
+function updateContSec() {
+const hrs = parseFloat(document.getElementById('cfg-cont-slider').value);
+currentConfig.cont = hrs * 3600;
+}
+
+function updateWeeklySec() {
+const hrs = parseFloat(document.getElementById('cfg-weekly-slider').value);
+currentConfig.weekly = hrs * 3600;
+}
+
+function updateRestSec() {
+const mins = parseFloat(document.getElementById('cfg-rest-slider').value);
+currentConfig.rest = mins * 60;
+}
+
+function updateWarnSec() {
+const mins = parseFloat(document.getElementById('cfg-warn-slider').value);
+currentConfig.warn = mins * 60;
+}
+
+function increaseDaily() {
+const slider = document.getElementById('cfg-daily-slider');
+slider.value = Math.min(slider.max, parseFloat(slider.value) + 0.5);
+updateDailySec();
+}
+
+function decreaseDaily() {
+const slider = document.getElementById('cfg-daily-slider');
+slider.value = Math.max(slider.min, parseFloat(slider.value) - 0.5);
+updateDailySec();
+}
+
+function increaseCont() {
+const slider = document.getElementById('cfg-cont-slider');
+slider.value = Math.min(slider.max, parseFloat(slider.value) + 0.5);
+updateContSec();
+}
+
+function decreaseCont() {
+const slider = document.getElementById('cfg-cont-slider');
+slider.value = Math.max(slider.min, parseFloat(slider.value) - 0.5);
+updateContSec();
+}
+
+function increaseWeekly() {
+const slider = document.getElementById('cfg-weekly-slider');
+slider.value = Math.min(slider.max, parseFloat(slider.value) + 1);
+updateWeeklySec();
+}
+
+function decreaseWeekly() {
+const slider = document.getElementById('cfg-weekly-slider');
+slider.value = Math.max(slider.min, parseFloat(slider.value) - 1);
+updateWeeklySec();
+}
+
+function increaseRest() {
+const slider = document.getElementById('cfg-rest-slider');
+slider.value = Math.min(slider.max, parseFloat(slider.value) + 5);
+updateRestSec();
+}
+
+function decreaseRest() {
+const slider = document.getElementById('cfg-rest-slider');
+slider.value = Math.max(slider.min, parseFloat(slider.value) - 5);
+updateRestSec();
+}
+
+function increaseWarn() {
+const slider = document.getElementById('cfg-warn-slider');
+slider.value = Math.min(slider.max, parseFloat(slider.value) + 5);
+updateWarnSec();
+}
+
+function decreaseWarn() {
+const slider = document.getElementById('cfg-warn-slider');
+slider.value = Math.max(slider.min, parseFloat(slider.value) - 5);
+updateWarnSec();
+}
+
+async function saveConfig() {
+try {
+const payload = {
+daily_limit_sec: currentConfig.daily,
+cont_limit_sec: currentConfig.cont,
+weekly_limit_sec: currentConfig.weekly,
+rest_required_sec: currentConfig.rest,
+warn_before_sec: currentConfig.warn
+};
+
+const res = await fetch('/api/admin/config', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify(payload)
+});
+const data = await res.json();
+showAlert('config-alert', data.message, data.ok ? 'success' : 'danger');
+if (data.ok) {
+setTimeout(loadConfig, 500); // Reload to confirm
+}
+} catch (err) {
+showAlert('config-alert', 'সেভ ব্যর্থ: ' + err.message, 'danger');
+}
+}
+
+async function resetConfig() {
+if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
+const res = await fetch('/api/admin/config/reset', { method: 'POST' });
+const data = await res.json();
+showAlert('config-alert', data.message, 'success');
+if (data.ok) {
+setTimeout(loadConfig, 500);
+}
+}
+
+// Add config to nav load
+if (section === 'config') loadConfig();

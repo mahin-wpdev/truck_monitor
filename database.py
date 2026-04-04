@@ -5,7 +5,13 @@ Driver profiles, sessions, logs সংরক্ষণ
 import sqlite3
 import os
 import json
+import sys
+import logging
 from datetime import datetime
+
+# Ensure UTF-8 output on Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "data", "drivers.db")
 
@@ -13,6 +19,8 @@ DB_PATH = os.path.join(os.path.dirname(__file__), "data", "drivers.db")
 def get_conn():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    # Enable foreign key constraints for this connection
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
@@ -21,6 +29,9 @@ def init_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = get_conn()
     c = conn.cursor()
+
+    # Enable foreign keys
+    conn.execute("PRAGMA foreign_keys = ON")
 
     c.executescript("""
         CREATE TABLE IF NOT EXISTS drivers (
@@ -81,7 +92,8 @@ def init_db():
     """)
     conn.commit()
     conn.close()
-    print("[DB] ডেটাবেজ প্রস্তুত:", DB_PATH)
+    logger = logging.getLogger(__name__)
+    logger.info(f"[DB] ডেটাবেজ প্রস্তুত: {DB_PATH}")
 
 
 # ── Driver Operations ──────────────────────────────────────────────

@@ -15,6 +15,10 @@ import argparse
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, Response, session
 
+# Ensure UTF-8 output on Windows
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+
 # ── নিজের মডিউল ──
 sys.path.insert(0, os.path.dirname(__file__))
 from database      import (init_db, get_driver_by_license, add_login_attempt,
@@ -51,8 +55,9 @@ current_session = {
     "hours":      None,
 }
 event_queues = []   # SSE clients
+event_queues_lock = threading.Lock()  # Protects event_queues list
 app_start_time = time.time()  # For health check uptime
-_session_lock = threading.Lock()  # Thread-safe session operations
+_session_lock = threading.RLock()  # Thread-safe session operations (reentrant)
 
 
 def hash_pin(pin): return hashlib.sha256(str(pin).encode()).hexdigest()
@@ -63,14 +68,15 @@ def hash_pin(pin): return hashlib.sha256(str(pin).encode()).hexdigest()
 def broadcast(event_type, data):
     msg = f"event: {event_type}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
     dead = []
-    for q in event_queues:
-        try:
-            q.put_nowait(msg)
-        except queue.Full:
-            dead.append(q)
-    for q in dead:
-        if q in event_queues:
-            event_queues.remove(q)
+    with event_queues_lock:
+        for q in event_queues:
+            try:
+                q.put_nowait(msg)
+            except queue.Full:
+                dead.append(q)
+        for q in dead:
+            if q in event_queues:
+                event_queues.remove(q)
 
 
 def on_hours_event(event_type, data):
@@ -91,9 +97,8 @@ def on_hours_event(event_type, data):
     elif event_type == "warning":
         hw.set_warning(flash=False)
 
-    # Session DB আপডেট
-    sid = current_session.get("session_id")
-    drv = current_session.get("driver")
+    # Session DB আপডেট (thread-safe)
+    drv, sid, _ = _get_session_values()
     if sid and drv:
         update_session(sid, snap.get("total_drive_sec", 0), snap.get("total_rest_sec", 0),
                        "blocked" if event_type == "limit_reached" else "active")
@@ -127,9 +132,11 @@ def verify_license():
         add_login_attempt(license_no, False, "লাইসেন্স পাওয়া যায়নি")
         return jsonify(ok=False, message="এই লাইসেন্স নম্বর নিবন্ধিত নয়")
 
-    # অন্য ড্রাইভার লগইন আছে কিনা
-    if current_session["driver"] and current_session["driver"]["license"] != license_no:
-        return jsonify(ok=False, message=f"এখন {current_session['driver']['name']} লগইন আছেন। আগে লগআউট করুন।")
+    # অন্য ড্রাইভার লগইন আছে কিনা (thread-safe)
+    with _session_lock:
+        current_driver = current_session.get("driver")
+    if current_driver and current_driver["license"] != license_no:
+        return jsonify(ok=False, message=f"এখন {current_driver['name']} লগইন আছেন। আগে লগআউট করুন।")
 
     return jsonify(ok=True, driver={
         "name":    driver["name"],
@@ -213,9 +220,7 @@ def login():
         on_event=on_hours_event,
     )
 
-    current_session["driver"]     = dict(driver)
-    current_session["session_id"] = sid
-    current_session["hours"]      = hours
+    _set_session_values(dict(driver), sid, hours)
 
     # face engine এ এই ড্রাইভার আছে কিনা নিশ্চিত করুন
     face_engine.load_known_faces([dict(driver)])
@@ -236,9 +241,7 @@ def login():
 
 @app.route("/api/logout", methods=["POST"])
 def logout():
-    drv = current_session.get("driver")
-    sid = current_session.get("session_id")
-    hours = current_session.get("hours")
+    drv, sid, hours = _get_session_values()
 
     if hours:
         hours.end_day()
@@ -260,65 +263,82 @@ def _cleanup_session():
         h = current_session.get("hours")
         if h:
             h.end_day()
-        current_session["driver"]     = None
+        current_session["driver"] = None
         current_session["session_id"] = None
-        current_session["hours"]      = None
+        current_session["hours"] = None
+
+
+def _get_session_values():
+    """Thread-safe get all session values"""
+    with _session_lock:
+        return (
+            current_session.get("driver"),
+            current_session.get("session_id"),
+            current_session.get("hours"),
+        )
+
+
+def _set_session_values(driver, session_id, hours):
+    """Thread-safe set all session values"""
+    with _session_lock:
+        current_session["driver"] = driver
+        current_session["session_id"] = session_id
+        current_session["hours"] = hours
 
 
 # ── Routes: Driving Control ───────────────────────────────────────
 
 @app.route("/api/drive/start", methods=["POST"])
 def drive_start():
-    hours = current_session.get("hours")
+    drv, sid, hours = _get_session_values()
     if not hours:
         return jsonify(ok=False, message="লগইন করুন")
 
     ok, reason = hours.start_driving()
-    if ok:
-        sid, drv = current_session["session_id"], current_session["driver"]
+    if ok and drv and sid:
         add_log(sid, drv["id"], "drive", "ড্রাইভিং শুরু হয়েছে")
     return jsonify(ok=ok, message=reason, snapshot=hours.snapshot())
 
 
 @app.route("/api/drive/stop", methods=["POST"])
 def drive_stop():
-    hours = current_session.get("hours")
+    drv, sid, hours = _get_session_values()
     if not hours:
         return jsonify(ok=False, message="লগইন করুন")
 
     hours.stop_driving("manual")
     hw.set_off()
-    sid, drv = current_session["session_id"], current_session["driver"]
-    add_log(sid, drv["id"], "info", "ড্রাইভিং থামানো হয়েছে")
-    update_session(sid, hours.total_drive_sec, hours.total_rest_sec)
+    if drv and sid:
+        add_log(sid, drv["id"], "info", "ড্রাইভিং থামানো হয়েছে")
+        update_session(sid, hours.total_drive_sec, hours.total_rest_sec)
     return jsonify(ok=True, snapshot=hours.snapshot())
 
 
 @app.route("/api/drive/rest", methods=["POST"])
 def drive_rest():
-    hours = current_session.get("hours")
+    drv, sid, hours = _get_session_values()
     if not hours:
         return jsonify(ok=False, message="লগইন করুন")
 
     hours.start_rest()
     hw.set_warning()
-    sid, drv = current_session["session_id"], current_session["driver"]
-    add_log(sid, drv["id"], "rest", "বিশ্রাম শুরু হয়েছে")
+    if drv and sid:
+        add_log(sid, drv["id"], "rest", "বিশ্রাম শুরু হয়েছে")
     return jsonify(ok=True, snapshot=hours.snapshot())
 
 
 @app.route("/api/drive/end", methods=["POST"])
 def drive_end():
-    hours = current_session.get("hours")
+    drv, sid, hours = _get_session_values()
     if not hours:
         return jsonify(ok=False, message="লগইন করুন")
 
     hours.end_day()
     hw.set_off()
     snap = hours.snapshot()
-    sid, drv = current_session["session_id"], current_session["driver"]
-    add_log(sid, drv["id"], "info", f"কর্মদিবস শেষ — মোট: {snap['total_drive_fmt']}")
-    update_session(sid, snap["total_drive_sec"], snap["total_rest_sec"], "completed")
+    if drv and sid:
+        add_log(sid, drv["id"], "info", f"কর্মদিবস শেষ — মোট: {snap['total_drive_fmt']}")
+        update_session(sid, snap["total_drive_sec"], snap["total_rest_sec"], "completed")
     return jsonify(ok=True, snapshot=snap)
 
 
@@ -326,8 +346,7 @@ def drive_end():
 
 @app.route("/api/status")
 def status():
-    hours = current_session.get("hours")
-    drv   = current_session.get("driver")
+    drv, _, hours = _get_session_values()
     return jsonify({
         "logged_in":  drv is not None,
         "driver":     drv,
@@ -342,12 +361,13 @@ def status():
 def sse_events():
     """Server-Sent Events — UI রিয়েল-টাইম আপডেট"""
     q = queue.Queue(maxsize=50)
-    event_queues.append(q)
+    with event_queues_lock:
+        event_queues.append(q)
 
     def generate():
         try:
             # সংযোগের সময় বর্তমান অবস্থা পাঠান
-            hours = current_session.get("hours")
+            drv, _, hours = _get_session_values()
             if hours:
                 snap = hours.snapshot()
                 yield f"event: status\ndata: {json.dumps({'snapshot': snap}, ensure_ascii=False)}\n\n"
@@ -361,8 +381,9 @@ def sse_events():
                 except queue.Empty:
                     yield ": ping\n\n"  # keep-alive
         finally:
-            if q in event_queues:
-                event_queues.remove(q)
+            with event_queues_lock:
+                if q in event_queues:
+                    event_queues.remove(q)
 
     return Response(generate(), mimetype="text/event-stream",
                     headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
@@ -596,12 +617,12 @@ def admin_config_reset():
     for key, val in defaults.items():
         config.set(key, val)
     logger.info("[Config] Reset to defaults")
-    return jsonify(ok=True, message="ডিফল্টে রিস্ট亚里士多德", config=config.to_dict())
+    return jsonify(ok=True, message="ডিফল্টে রিসেট হয়েছে", config=config.to_dict())
 
 
 @app.route("/admin")
 def admin_dashboard():
-    """এডমিন ড্যাশবোর্ড প歯align=justify"""
+    """এডমিন ড্যাশবোর্ড"""
     return render_template("admin.html")
 
 
@@ -661,12 +682,12 @@ def main():
     hw.connect()
     logger.info(f"[Startup] HW: {'Mock' if hw.is_mock else args.port} | Face AI: {'Mock' if face_engine.is_mock else 'Active'}")
 
-    print("\n" + "=" * 55)
-    print("  ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে")
-    print(f"  ব্রাউজারে যান: http://localhost:{args.flask_port}")
-    print(f"  Hardware: {'সিমুলেশন (Mock)' if hw.is_mock else args.port}")
-    print(f"  Face AI:  {'সিমুলেশন (Mock)' if face_engine.is_mock else 'সক্রিয় (OpenCV)'}")
-    print("=" * 55 + "\n")
+    logger.info("=" * 55)
+    logger.info("  ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে")
+    logger.info(f"  ব্রাউজারে যান: http://localhost:{args.flask_port}")
+    logger.info(f"  Hardware: {'সিমুলেশন (Mock)' if hw.is_mock else args.port}")
+    logger.info(f"  Face AI:  {'সিমুলেশন (Mock)' if face_engine.is_mock else 'সক্রিয় (OpenCV)'}")
+    logger.info("=" * 55)
 
     app.run(host=args.host, port=args.flask_port, debug=False, threaded=True)
 

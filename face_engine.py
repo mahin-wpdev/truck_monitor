@@ -9,6 +9,12 @@ import base64
 import numpy as np
 from datetime import datetime
 
+# Import cv2 error if available
+try:
+    from cv2 import error as cv2_error
+except ImportError:
+    cv2_error = Exception
+
 logger = logging.getLogger(__name__)
 
 FACES_DIR = os.path.join(os.path.dirname(__file__), "faces")
@@ -122,11 +128,27 @@ class FaceEngine:
             return False, 0.0, f"লাইসেন্স {license_no}-এর কোনো নিবন্ধিত মুখ নেই"
 
         try:
-            img_bytes = base64.b64decode(image_b64.split(",")[-1])
+            # Limit image size to prevent DoS (max 10MB)
+            MAX_IMAGE_SIZE = 10 * 1024 * 1024
+            img_data = image_b64.split(",")[-1]
+            if len(img_data) > MAX_IMAGE_SIZE:
+                return False, 0.0, "ইমেজ খুব বড় (সর্বোচ্চ 10MB)"
+
+            img_bytes = base64.b64decode(img_data)
+
+            # Check if bytes are empty
+            if not img_bytes or len(img_bytes) == 0:
+                return False, 0.0, "ইমেজ ডেটা খালি (empty)"
+
             nparr = np.frombuffer(img_bytes, np.uint8)
+
+            # Check if numpy array is empty before imdecode
+            if nparr.size == 0:
+                return False, 0.0, "ইমেজ বাফার খালি"
+
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-            if img is None:
-                return False, 0.0, "ইমেজ পড়া যায়নি"
+            if img is None or img.size == 0:
+                return False, 0.0, "ইমেজ ডিকোড করা যায়নি (ভালো ছবি না)"
 
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
             face_locs = self._fr.face_locations(img_rgb, model="hog")
@@ -147,6 +169,9 @@ class FaceEngine:
             else:
                 return False, confidence, f"মুখ মেলেনি (দূরত্ব: {dist:.3f})"
 
+        except cv2_error as e:
+            logger.error(f"[Face] OpenCV ত্রুটি: {e}")
+            return False, 0.0, "ছবি প্রসেসিং ত্রুটি (OpenCV)"
         except Exception as e:
             logger.error(f"[Face] যাচাই ব্যর্থ: {e}")
             return False, 0.0, f"যাচাই ত্রুটি: {str(e)}"
@@ -159,12 +184,17 @@ class FaceEngine:
         try:
             cap = cv2.VideoCapture(0)
             if not cap.isOpened():
+                logger.warning("[Face] ক্যামেরা ওপেন করা যায়নি")
                 return None
             ret, frame = cap.read()
             cap.release()
-            if not ret:
+            if not ret or frame is None or frame.size == 0:
+                logger.warning("[Face] ক্যামেরা থেকে ফ্রেম পাওয়া যায়নি")
                 return None
             _, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            if buf is None or buf.size == 0:
+                logger.warning("[Face] JPEG এনকোড ব্যর্থ")
+                return None
             b64 = base64.b64encode(buf).decode("utf-8")
             return f"data:image/jpeg;base64,{b64}"
         except Exception as e:

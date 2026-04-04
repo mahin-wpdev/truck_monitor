@@ -71,7 +71,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <body>
 <header>
 <div class="logo">🚛 ট্রাক ড্রাইভার মনিটর <span>｜ এডমিন প্যানেল</span></div>
-<a href="/" class="btn btn-blue btn-sm">← Bhat Ghar</a>
+<a href="/" class="btn btn-blue btn-sm">← ফিরে যান</a>
 </header>
 
 <div class="container">
@@ -164,7 +164,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <div class="stat-value" id="stat-sessions-today">-</div>
 </div>
 <div class="stat">
-<div class="stat-label">আজে ડ્રાઇવ થયેલો (ঘণ্টা)</div>
+<div class="stat-label">আজে ড্রাইভিং (ঘণ্টা)</div>
 <div class="stat-value" id="stat-drive-hours">-</div>
 </div>
 <div class="stat">
@@ -238,7 +238,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 </div>
 </div>
 
-<h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">💤 forceful</h3>
+<h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">💤 বাধ্যতামূলক</h3>
 <div class="mg">
 <div class="mc">
 <div class="ml">বাধ্যতামূলক বিশ্রাম সময়</div>
@@ -512,7 +512,6 @@ refreshDrivers();
 // Initial load
 refreshDrivers();
 loadStats();
-</script>
 
 // ── Configuration Management ─────────────────────────────────────
 
@@ -689,3 +688,6 @@ setTimeout(loadConfig, 500);
 // Add config to nav load
 if (section === 'config') loadConfig();
 
+</script>
+</body>
+</html>
