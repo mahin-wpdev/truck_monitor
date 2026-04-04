@@ -1,0 +1,161 @@
+"""
+hardware_controller.py — Arduino LED নিয়ন্ত্রণ
+pyserial দিয়ে Arduino-তে কমান্ড পাঠানো
+"""
+import serial
+import serial.tools.list_ports
+import time
+import threading
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+class HardwareController:
+    """Arduino LED Controller"""
+
+    LED_COMMANDS = {
+        "green":        "G",   # গাড়ি চালানো যাবে
+        "yellow":       "Y",   # সতর্কতা
+        "red":          "R",   # চালানো নিষিদ্ধ
+        "off":          "B",   # সব বন্ধ
+        "flash_red":    "F",   # প্রবেশ নিষেধ / Error
+        "pulse_green":  "P",   # লগইন সফল
+        "flash_yellow": "W",   # ৪ ঘ. পার সতর্কতা
+    }
+
+    def __init__(self, port=None, baud=9600, mock=False):
+        self.port = port
+        self.baud = baud
+        self.mock = mock          # True = হার্ডওয়্যার ছাড়া চালানো (demo mode)
+        self._ser = None
+        self._lock = threading.Lock()
+        self._connected = False
+        self._last_state = "off"
+
+    def auto_detect_port(self):
+        """Arduino পোর্ট স্বয়ংক্রিয়ভাবে খুঁজুন"""
+        ports = serial.tools.list_ports.comports()
+        for p in ports:
+            desc = (p.description or "").lower()
+            if any(x in desc for x in ["arduino", "ch340", "cp210", "usb serial", "uart"]):
+                logger.info(f"[HW] Arduino পাওয়া গেছে: {p.device} ({p.description})")
+                return p.device
+        if ports:
+            logger.warning(f"[HW] Arduino খুঁজে পাওয়া যায়নি। প্রথম পোর্ট ব্যবহার: {ports[0].device}")
+            return ports[0].device
+        return None
+
+    def connect(self):
+        """Arduino-এর সাথে সংযোগ করুন"""
+        if self.mock:
+            logger.info("[HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু")
+            self._connected = True
+            return True
+
+        if not self.port:
+            self.port = self.auto_detect_port()
+
+        if not self.port:
+            logger.warning("[HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Mock mode-এ চলছে।")
+            self.mock = True
+            self._connected = True
+            return True
+
+        try:
+            self._ser = serial.Serial(self.port, self.baud, timeout=2)
+            time.sleep(2)  # Arduino reset সময় দিন
+            # Startup ack পড়ুন
+            if self._ser.in_waiting:
+                resp = self._ser.readline().decode("utf-8", errors="ignore").strip()
+                logger.info(f"[HW] Arduino: {resp}")
+            self._connected = True
+            logger.info(f"[HW] সংযুক্ত: {self.port} @ {self.baud} baud")
+            return True
+        except serial.SerialException as e:
+            logger.error(f"[HW] সংযোগ ব্যর্থ: {e} — Mock mode চালু")
+            self.mock = True
+            self._connected = True
+            return True
+
+    def send(self, command_name):
+        """LED কমান্ড পাঠান"""
+        cmd = self.LED_COMMANDS.get(command_name, "B")
+        self._last_state = command_name
+
+        if self.mock:
+            state_labels = {
+                "green": "🟢 সবুজ LED — চালানো যাবে",
+                "yellow": "🟡 হলুদ LED — সতর্কতা",
+                "red": "🔴 লাল LED — নিষিদ্ধ",
+                "off": "⚫ সব LED বন্ধ",
+                "flash_red": "🔴🔴 লাল FLASH — Error",
+                "pulse_green": "🟢🟢 সবুজ PULSE — লগইন সফল",
+                "flash_yellow": "🟡🟡 হলুদ FLASH — সময় শেষ",
+            }
+            logger.info(f"[HW Mock] {state_labels.get(command_name, command_name)}")
+            return True
+
+        with self._lock:
+            try:
+                if self._ser and self._ser.is_open:
+                    self._ser.write(cmd.encode())
+                    self._ser.flush()
+                    time.sleep(0.05)
+                    return True
+            except serial.SerialException as e:
+                logger.error(f"[HW] পাঠানো ব্যর্থ: {e}")
+                self._connected = False
+        return False
+
+    def set_driving(self):
+        """ড্রাইভিং চলছে — সবুজ"""
+        return self.send("green")
+
+    def set_warning(self, flash=False):
+        """সতর্কতা — হলুদ"""
+        return self.send("flash_yellow" if flash else "yellow")
+
+    def set_blocked(self):
+        """নিষিদ্ধ — লাল"""
+        return self.send("red")
+
+    def set_off(self):
+        """বন্ধ"""
+        return self.send("off")
+
+    def set_error(self):
+        """প্রবেশ নিষেধ — লাল flash"""
+        return self.send("flash_red")
+
+    def set_login_success(self):
+        """লগইন সফল — সবুজ pulse তারপর সবুজ"""
+        self.send("pulse_green")
+        time.sleep(1.5)
+        return self.send("green")
+
+    @property
+    def is_connected(self):
+        return self._connected
+
+    @property
+    def is_mock(self):
+        return self.mock
+
+    @property
+    def current_state(self):
+        return self._last_state
+
+    def disconnect(self):
+        self.send("off")
+        if self._ser and self._ser.is_open:
+            self._ser.close()
+        self._connected = False
+        logger.info("[HW] সংযোগ বিচ্ছিন্ন")
+
+    def list_ports(self):
+        """উপলব্ধ সিরিয়াল পোর্টের তালিকা"""
+        return [
+            {"device": p.device, "description": p.description}
+            for p in serial.tools.list_ports.comports()
+        ]

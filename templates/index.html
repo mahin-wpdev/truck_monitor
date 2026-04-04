@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ট্রাক ড্রাইভার মনিটর</title>
+<style>
+:root{--bg:#0a0f1a;--s1:#111827;--s2:#1a2333;--s3:#243044;--br:rgba(255,255,255,.08);--br2:rgba(255,255,255,.15);--tx:#f0f4ff;--mt:#7a8aaa;--ac:#3b82f6;--ac2:#1d4ed8;--gn:#22c55e;--gd:#166534;--am:#f59e0b;--ad:#92400e;--rd:#ef4444;--rx:#991b1b;--rad:12px;--rads:8px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,sans-serif;min-height:100vh;font-size:15px;overflow-x:hidden}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+
+/* ── LOGIN ── */
+#sc-login{align-items:center;justify-content:center;padding:1.5rem 1rem;background:var(--bg)}
+.lcard{background:var(--s1);border:1px solid var(--br2);border-radius:20px;padding:1.75rem 1.5rem;width:100%;max-width:400px}
+.llogo{text-align:center;margin-bottom:1.5rem}
+.licon{width:60px;height:60px;background:var(--ac2);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto .6rem;font-size:26px}
+.llogo h1{font-size:17px;font-weight:500}
+.llogo p{font-size:12px;color:var(--mt);margin-top:3px}
+.steps{display:flex;gap:6px;justify-content:center;margin-bottom:1.25rem}
+.sd{width:32px;height:4px;border-radius:2px;background:var(--s3);transition:background .3s}
+.sd.on{background:var(--ac)}.sd.done{background:var(--gn)}
+.lstep{display:none}.lstep.on{display:block}
+.stitle{font-size:14px;margin-bottom:3px}
+.sdesc{font-size:12px;color:var(--mt);margin-bottom:1rem}
+.fi{width:100%;padding:11px 13px;background:var(--s2);border:1px solid var(--br2);border-radius:var(--rads);color:var(--tx);font-size:14px;outline:none;transition:border-color .2s;font-family:inherit}
+.fi:focus{border-color:var(--ac)}
+.fg{margin-bottom:.875rem}
+.fl{display:block;font-size:11px;color:var(--mt);margin-bottom:5px;letter-spacing:.04em}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin-bottom:1.1rem}
+.pd{width:13px;height:13px;border-radius:50%;border:2px solid var(--br2);transition:background .15s,border-color .15s}
+.pd.f{background:var(--ac);border-color:var(--ac)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pk{padding:13px;border-radius:var(--rads);background:var(--s2);border:1px solid var(--br);color:var(--tx);font-size:20px;font-weight:600;cursor:pointer;text-align:center;transition:background .1s,transform .1s;user-select:none;font-family:'Courier New',monospace}
+.pk:active{background:var(--s3);transform:scale(.96)}
+.pk.del{font-size:14px;color:var(--mt)}
+.pk.wide{grid-column:span 2}
+.face-box{border:2px dashed var(--br2);border-radius:14px;padding:1.5rem;text-align:center;cursor:pointer;margin-bottom:.875rem;background:var(--s2);position:relative;overflow:hidden;transition:border-color .2s}
+.face-box:hover{border-color:var(--ac)}
+.face-box.scanning{border-color:var(--gn);border-style:solid;animation:fpulse 1s ease-in-out infinite}
+.face-box.ok{border-color:var(--gn);border-style:solid;background:rgba(34,197,94,.08)}
+@keyframes fpulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.4)}50%{box-shadow:0 0 0 8px rgba(34,197,94,0)}}
+.scanbar{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gn),transparent);top:0;animation:smove 1.5s ease-in-out infinite}
+@keyframes smove{0%{top:0}100%{top:100%}}
+.face-icon{font-size:44px;display:block;margin-bottom:.4rem}
+.face-lbl{font-size:12px;color:var(--mt)}
+.face-status{font-size:11px;color:var(--mt);text-align:center;min-height:16px;margin-bottom:.75rem}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--rads);color:#fff;font-size:14px;cursor:pointer;font-family:inherit;transition:opacity .2s,transform .1s;margin-top:.4rem}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-blue{background:var(--ac2)}.btn-green{background:var(--gd)}.btn-red{background:var(--rx)}
+.lerr{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);border-radius:var(--rads);padding:9px 13px;font-size:12px;color:#fca5a5;margin-bottom:.75rem;display:none}
+.lerr.show{display:block}
+
+/* ── APP ── */
+#sc-app{background:var(--bg)}
+.nav{background:var(--s1);border-bottom:1px solid var(--br);padding:11px 14px;display:flex;align-items:center;gap:9px;position:sticky;top:0;z-index:10}
+.nav-av{width:34px;height:34px;border-radius:50%;background:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.nav-inf{flex:1;min-width:0}
+.nav-nm{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav-lic{font-size:11px;color:var(--mt);font-family:'Courier New',monospace}
+.nav-hw{font-size:10px;padding:3px 7px;border-radius:99px;background:var(--s2);color:var(--mt);border:1px solid var(--br)}
+.nav-out{padding:6px 11px;border-radius:var(--rads);background:var(--s2);border:1px solid var(--br);color:var(--mt);font-size:12px;cursor:pointer;font-family:inherit}
+.nav-out:hover{color:var(--rd);border-color:rgba(239,68,68,.4)}
+.content{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:2rem}
+.alert-b{display:none;border-radius:var(--rad);padding:12px 14px;font-size:13px;border:1px solid;line-height:1.5;animation:slin .3s ease}
+@keyframes slin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.alert-b.show{display:block}
+.alert-b.warn{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.4);color:#fde68a}
+.alert-b.danger{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.4);color:#fca5a5}
+.alert-b.info{background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.4);color:#93c5fd}
+.scard{border-radius:var(--rad);padding:1.1rem;border:1px solid;transition:all .4s}
+.scard.idle{background:var(--s1);border-color:var(--br2)}
+.scard.driving{background:rgba(34,197,94,.07);border-color:rgba(34,197,94,.4)}
+.scard.resting{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.4)}
+.scard.blocked{background:rgba(239,68,68,.07);border-color:rgba(239,68,68,.4)}
+.scard.warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.4)}
+.shead{display:flex;align-items:center;gap:9px;margin-bottom:.65rem}
+.spulse{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.spulse.idle{background:var(--mt)}
+.spulse.driving{background:var(--gn);box-shadow:0 0 0 4px rgba(34,197,94,.25);animation:lpulse 1.5s ease-in-out infinite}
+.spulse.resting{background:var(--ac)}
+.spulse.blocked,.spulse.warn{background:var(--rd);box-shadow:0 0 0 4px rgba(239,68,68,.25);animation:lpulse .7s ease-in-out infinite}
+@keyframes lpulse{0%,100%{opacity:1}50%{opacity:.5}}
+.slbl{font-size:14px}.smsg{font-size:11px;color:var(--mt);margin-left:auto;text-align:right;max-width:150px;line-height:1.4}
+.btimer{font-family:'Courier New',monospace;font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-bottom:4px}
+.btimer.gn{color:var(--gn)}.btimer.am{color:var(--am)}.btimer.rd{color:var(--rd)}.btimer.bl{color:var(--ac)}.btimer.mt{color:var(--mt)}
+.tlbl{font-size:11px;color:var(--mt);letter-spacing:.06em;text-transform:uppercase}
+.rp-wrap{margin-top:.875rem}
+.rp-hd{display:flex;justify-content:space-between;margin-bottom:4px}
+.rp-nm{font-size:11px;color:var(--mt)}.rp-pc{font-size:11px;font-family:'Courier New',monospace;font-weight:600;color:var(--ac)}
+.rp-tr{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.rp-f{height:100%;border-radius:3px;transition:width .6s ease,background .3s}
+.sec-t{font-size:11px;color:var(--mt);letter-spacing:.06em;text-transform:uppercase}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mc{background:var(--s1);border:1px solid var(--br);border-radius:var(--rads);padding:12px}
+.mc.full{grid-column:span 2}
+.ml{font-size:11px;color:var(--mt);margin-bottom:5px}
+.mv{font-family:'Courier New',monospace;font-size:20px;font-weight:700;line-height:1}
+.mv.ok{color:var(--gn)}.mv.warn{color:var(--am)}.mv.danger{color:var(--rd)}
+.mlim{font-size:10px;color:var(--mt);margin-top:3px;padding:2px 7px;background:var(--s2);border-radius:99px;display:inline-block}
+.pg-group{display:flex;flex-direction:column;gap:9px}
+.pg-hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.pg-nm{font-size:12px;color:var(--mt)}.pg-pc{font-size:12px;font-family:'Courier New',monospace;font-weight:600}
+.pg-tr{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.pg-f{height:100%;border-radius:3px;transition:width .5s ease,background .3s}
+.act-g{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.abt{padding:14px 6px;border-radius:var(--rad);border:1px solid;cursor:pointer;font-family:inherit;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:all .15s;text-align:center;line-height:1.3}
+.abt:active{transform:scale(.97)}.abt:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.abt-ic{font-size:20px}
+.abt.start{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.5);color:var(--gn)}
+.abt.rest{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.5);color:var(--ac)}
+.abt.end{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.5);color:var(--rd)}
+.abt.wide{grid-column:span 2;flex-direction:row;gap:9px;justify-content:center;padding:12px}
+.law-p{background:var(--s1);border:1px solid var(--br);border-radius:var(--rad);overflow:hidden}
+.law-h{padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--br);font-size:12px;color:var(--mt)}
+.law-r{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid var(--br);font-size:12px}
+.law-r:last-child{border-bottom:none}
+.law-rl{color:var(--mt)}.law-rv{font-family:'Courier New',monospace;font-size:12px;font-weight:700}
+.log-p{background:var(--s1);border:1px solid var(--br);border-radius:var(--rad);overflow:hidden}
+.log-h{padding:10px 14px;background:var(--s2);border-bottom:1px solid var(--br);font-size:12px;color:var(--mt)}
+.log-l{max-height:200px;overflow-y:auto}
+.log-e{display:flex;align-items:flex-start;gap:9px;padding:8px 14px;border-bottom:1px solid var(--br);font-size:11px;line-height:1.5}
+.log-e:last-child{border-bottom:none}
+.log-t{color:var(--mt);font-family:'Courier New',monospace;min-width:50px;padding-top:1px}
+.log-d{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.log-d.drive{background:var(--gn)}.log-d.rest{background:var(--ac)}.log-d.alert{background:var(--rd)}.log-d.info{background:var(--mt)}
+.log-m{color:var(--mt);flex:1}
+.tab-bar{display:flex;border-top:1px solid var(--br);background:var(--s1);position:sticky;bottom:0}
+.tab{flex:1;padding:11px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:var(--mt);cursor:pointer;border:none;background:transparent;font-family:inherit;transition:color .2s}
+.tab.on{color:var(--ac)}.tab-ic{font-size:18px}
+.panel{display:none}.panel.on{display:block}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="sc-login" class="screen active">
+<div class="lcard">
+  <div class="llogo">
+    <div class="licon">🚛</div>
+    <h1>ট্রাক মনিটর সিস্টেম</h1>
+    <p>বাংলাদেশ সড়ক পরিবহন কর্তৃপক্ষ</p>
+  </div>
+  <div class="steps">
+    <div class="sd on" id="sd1"></div>
+    <div class="sd" id="sd2"></div>
+    <div class="sd" id="sd3"></div>
+  </div>
+  <div class="lerr" id="lerr"></div>
+
+  <!-- Step 1 -->
+  <div class="lstep on" id="st1">
+    <div class="stitle">লাইসেন্স যাচাই</div>
+    <div class="sdesc">আপনার ড্রাইভিং লাইসেন্স নম্বর দিন</div>
+    <div class="fg"><label class="fl">লাইসেন্স নম্বর</label>
+      <input class="fi" id="inp-lic" placeholder="DL-XXXX-DHK" maxlength="15" style="font-family:'Courier New',monospace;text-transform:uppercase">
+    </div>
+    <div id="drv-info" style="display:none;background:var(--s2);border-radius:var(--rads);padding:10px 12px;margin-bottom:.875rem;font-size:13px;">
+      <div id="drv-name" style="font-weight:600;margin-bottom:3px"></div>
+      <div id="drv-veh" style="font-size:12px;color:var(--mt)"></div>
+    </div>
+    <button class="btn btn-blue" onclick="step1()">পরবর্তী — PIN যাচাই →</button>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="lstep" id="st2">
+    <div class="stitle">PIN কোড</div>
+    <div class="sdesc">আপনার ৪-সংখ্যার গোপন PIN দিন</div>
+    <div class="pin-dots"><div class="pd" id="p0"></div><div class="pd" id="p1"></div><div class="pd" id="p2"></div><div class="pd" id="p3"></div></div>
+    <div class="pinpad">
+      <button class="pk" onclick="pk('1')">1</button><button class="pk" onclick="pk('2')">2</button><button class="pk" onclick="pk('3')">3</button>
+      <button class="pk" onclick="pk('4')">4</button><button class="pk" onclick="pk('5')">5</button><button class="pk" onclick="pk('6')">6</button>
+      <button class="pk" onclick="pk('7')">7</button><button class="pk" onclick="pk('8')">8</button><button class="pk" onclick="pk('9')">9</button>
+      <button class="pk del wide" onclick="pdel()">⌫ মুছুন</button><button class="pk" onclick="pk('0')">0</button>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="lstep" id="st3">
+    <div class="stitle">মুখ যাচাইকরণ (AI)</div>
+    <div class="sdesc">ক্যামেরার দিকে সরাসরি তাকান</div>
+    <div class="face-box" id="fb" onclick="startScan()">
+      <span class="face-icon" id="fi">🤳</span>
+      <div class="face-lbl" id="fl2">ট্যাপ করুন স্ক্যান শুরু করতে</div>
+    </div>
+    <div class="face-status" id="fs"></div>
+    <button class="btn btn-green" id="btn-enter" onclick="doLogin()" disabled>পরিচয় নিশ্চিত — প্রবেশ করুন ✓</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="sc-app" class="screen">
+  <div class="nav">
+    <div class="nav-av" id="nav-av">--</div>
+    <div class="nav-inf">
+      <div class="nav-nm" id="nav-nm">চালকের নাম</div>
+      <div class="nav-lic" id="nav-lic">লাইসেন্স</div>
+    </div>
+    <span class="nav-hw" id="hw-badge">HW</span>
+    <button class="nav-out" onclick="doLogout()">লগআউট</button>
+  </div>
+
+  <!-- Tab panels -->
+  <div class="content">
+    <div id="tab-dash" class="panel on">
+      <div class="alert-b" id="alert-b"></div>
+
+      <div class="scard idle" id="scard">
+        <div class="shead">
+          <div class="spulse idle" id="spulse"></div>
+          <div class="slbl" id="slbl">প্রস্তুত</div>
+          <div class="smsg" id="smsg">যাত্রা শুরু করুন</div>
+        </div>
+        <div class="btimer mt" id="btimer">০:০০:০০</div>
+        <div class="tlbl" id="tlbl">চলমান সময়</div>
+        <div id="rp-wrap" style="display:none" class="rp-wrap">
+          <div class="rp-hd"><span class="rp-nm">বিশ্রামের অগ্রগতি</span><span class="rp-pc" id="rp-pc">০%</span></div>
+          <div class="rp-tr"><div class="rp-f" id="rp-f" style="width:0%;background:var(--ac)"></div></div>
+        </div>
+      </div>
+
+      <div class="sec-t">আজকের পরিসংখ্যান</div>
+      <div class="mg">
+        <div class="mc"><div class="ml">মোট ড্রাইভিং</div><div class="mv" id="m-tot">০:০০</div><div class="mlim">সীমা: ৮ ঘন্টা</div></div>
+        <div class="mc"><div class="ml">একটানা</div><div class="mv" id="m-con">০:০০</div><div class="mlim">সীমা: ৪ ঘন্টা</div></div>
+        <div class="mc"><div class="ml">সাপ্তাহিক</div><div class="mv" id="m-wkl">০:০০</div><div class="mlim">সীমা: ৪৮ ঘন্টা</div></div>
+        <div class="mc"><div class="ml">মোট বিশ্রাম</div><div class="mv ok" id="m-rst">০:০০</div><div class="mlim">প্রয়োজন: ৩০ মি.</div></div>
+      </div>
+
+      <div class="mc">
+        <div class="ml" style="margin-bottom:10px">আইনি সীমার অগ্রগতি</div>
+        <div class="pg-group">
+          <div><div class="pg-hd"><span class="pg-nm">দৈনিক (৮ ঘ.)</span><span class="pg-pc" id="pc-d">০%</span></div><div class="pg-tr"><div class="pg-f" id="pf-d" style="width:0%;background:var(--gn)"></div></div></div>
+          <div><div class="pg-hd"><span class="pg-nm">একটানা (৪ ঘ.)</span><span class="pg-pc" id="pc-c">০%</span></div><div class="pg-tr"><div class="pg-f" id="pf-c" style="width:0%;background:var(--ac)"></div></div></div>
+          <div><div class="pg-hd"><span class="pg-nm">সাপ্তাহিক (৪৮ ঘ.)</span><span class="pg-pc" id="pc-w">০%</span></div><div class="pg-tr"><div class="pg-f" id="pf-w" style="width:0%;background:var(--gn)"></div></div></div>
+        </div>
+      </div>
+
+      <div class="sec-t">নিয়ন্ত্রণ</div>
+      <div class="act-g">
+        <button class="abt start" id="btn-start" onclick="apiDrive('start')"><span class="abt-ic">▶</span>ড্রাইভিং শুরু</button>
+        <button class="abt rest" id="btn-rest" onclick="apiDrive('rest')" disabled><span class="abt-ic">⏸</span>বিশ্রাম নিন</button>
+        <button class="abt end wide" id="btn-end" onclick="apiDrive('end')" disabled><span class="abt-ic">⏹</span>কর্মদিবস শেষ করুন</button>
+      </div>
+    </div>
+
+    <div id="tab-law" class="panel">
+      <div class="law-p">
+        <div class="law-h">📋 মোটরযান অধ্যাদেশ ১৯৮৩ — ধারা ৬৩</div>
+        <div class="law-r"><span class="law-rl">দৈনিক সর্বোচ্চ ড্রাইভিং</span><span class="law-rv" style="color:var(--gn)">৮ ঘন্টা</span></div>
+        <div class="law-r"><span class="law-rl">একটানা সর্বোচ্চ</span><span class="law-rv" style="color:var(--am)">৪ ঘন্টা</span></div>
+        <div class="law-r"><span class="law-rl">বাধ্যতামূলক বিশ্রাম</span><span class="law-rv">৩০ মিনিট</span></div>
+        <div class="law-r"><span class="law-rl">সাপ্তাহিক সর্বোচ্চ</span><span class="law-rv">৪৮ ঘন্টা</span></div>
+        <div class="law-r"><span class="law-rl">রাতের বিশ্রাম</span><span class="law-rv">৮ ঘন্টা</span></div>
+        <div class="law-r"><span class="law-rl">লঙ্ঘনে জরিমানা</span><span class="law-rv" style="color:var(--rd)">৫০০–৫০০০ টাকা</span></div>
+      </div>
+      <br>
+      <div class="law-p">
+        <div class="law-h">💡 LED স্ট্যাটাস চার্ট</div>
+        <div class="law-r"><span class="law-rl">🟢 সবুজ</span><span class="law-rv" style="color:var(--gn)">চালানো যাবে</span></div>
+        <div class="law-r"><span class="law-rl">🟡 হলুদ</span><span class="law-rv" style="color:var(--am)">সতর্কতা</span></div>
+        <div class="law-r"><span class="law-rl">🟡 হলুদ জ্বলা</span><span class="law-rv" style="color:var(--am)">বিশ্রাম নিন</span></div>
+        <div class="law-r"><span class="law-rl">🔴 লাল</span><span class="law-rv" style="color:var(--rd)">নিষিদ্ধ</span></div>
+        <div class="law-r"><span class="law-rl">🔴 লাল জ্বলা</span><span class="law-rv" style="color:var(--rd)">প্রবেশ নিষেধ</span></div>
+      </div>
+    </div>
+
+    <div id="tab-log" class="panel">
+      <div class="log-p">
+        <div class="log-h">📝 কার্যক্রম লগ</div>
+        <div class="log-l" id="log-list">
+          <div class="log-e"><span class="log-t">--:--:--</span><div class="log-d info"></div><span class="log-m">সিস্টেম প্রস্তুত</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab on" id="tab-btn-dash" onclick="switchTab('dash')"><span class="tab-ic">📊</span>ড্যাশবোর্ড</button>
+    <button class="tab" id="tab-btn-law"  onclick="switchTab('law')"><span class="tab-ic">⚖</span>আইন</button>
+    <button class="tab" id="tab-btn-log"  onclick="switchTab('log')"><span class="tab-ic">📋</span>লগ</button>
+  </div>
+</div>
+
+<script>
+// ── State ──
+let loginData = {license:'', pin:''};
+let pinBuf = '';
+let faceOk = false;
+let evtSrc = null;
+
+// ── Login ──
+function showErr(msg){const e=document.getElementById('lerr');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000)}
+function setStep(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('st'+i).classList.toggle('on',i===n);
+    const d=document.getElementById('sd'+i);
+    d.className='sd'+(i<n?' done':i===n?' on':'');
+  });
+}
+
+async function step1(){
+  const lic=document.getElementById('inp-lic').value.trim().toUpperCase();
+  if(!lic){showErr('লাইসেন্স নম্বর দিন');return}
+  const res=await fetch('/api/verify/license',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:lic})});
+  const d=await res.json();
+  if(!d.ok){showErr(d.message);return}
+  loginData.license=lic;
+  document.getElementById('drv-name').textContent=d.driver.name;
+  document.getElementById('drv-veh').textContent=d.driver.vehicle;
+  document.getElementById('drv-info').style.display='block';
+  setStep(2);pinBuf='';updateDots();
+}
+
+function pk(k){if(pinBuf.length>=4)return;pinBuf+=k;updateDots();if(pinBuf.length===4)setTimeout(checkPin,250)}
+function pdel(){pinBuf=pinBuf.slice(0,-1);updateDots()}
+function updateDots(){for(let i=0;i<4;i++)document.getElementById('p'+i).classList.toggle('f',i<pinBuf.length)}
+
+async function checkPin(){
+  const res=await fetch('/api/verify/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:loginData.license,pin:pinBuf})});
+  const d=await res.json();
+  if(!d.ok){showErr(d.message);pinBuf='';updateDots();return}
+  loginData.pin=pinBuf;
+  setStep(3);faceOk=false;
+  document.getElementById('fb').className='face-box';
+  document.getElementById('fi').textContent='🤳';
+  document.getElementById('fl2').textContent='ট্যাপ করুন স্ক্যান শুরু করতে';
+  document.getElementById('fs').textContent='';
+  document.getElementById('btn-enter').disabled=true;
+}
+
+function startScan(){
+  if(faceOk)return;
+  const fb=document.getElementById('fb');
+  fb.className='face-box scanning';
+  document.getElementById('fi').textContent='👁';
+  document.getElementById('fl2').textContent='স্ক্যান চলছে...';
+  if(!fb.querySelector('.scanbar')){const b=document.createElement('div');b.className='scanbar';fb.appendChild(b)}
+  const msgs=['মুখ শনাক্ত হয়েছে...','বৈশিষ্ট্য বিশ্লেষণ...','ডেটাবেজে যাচাই...','পরিচয় নিশ্চিত করা হচ্ছে...'];
+  msgs.forEach((m,i)=>setTimeout(()=>{document.getElementById('fs').textContent=m},600*(i+1)));
+  // ক্যামেরা থেকে ছবি নেওয়ার চেষ্টা
+  setTimeout(async()=>{
+    let imageB64='';
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+      const vid=document.createElement('video');
+      vid.srcObject=stream;await vid.play();
+      const cnv=document.createElement('canvas');cnv.width=640;cnv.height=480;
+      cnv.getContext('2d').drawImage(vid,0,0);
+      imageB64=cnv.toDataURL('image/jpeg',0.8);
+      stream.getTracks().forEach(t=>t.stop());
+    }catch(e){imageB64='camera_unavailable'}
+    const res=await fetch('/api/verify/face',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:loginData.license,image:imageB64})});
+    const d=await res.json();
+    if(d.ok){
+      fb.className='face-box ok';
+      document.getElementById('fi').textContent='✅';
+      document.getElementById('fl2').textContent='পরিচয় নিশ্চিত হয়েছে';
+      document.getElementById('fs').textContent=d.message;
+      document.getElementById('fs').style.color='var(--gn)';
+      faceOk=true;
+      document.getElementById('btn-enter').disabled=false;
+    }else{
+      fb.className='face-box';
+      document.getElementById('fi').textContent='❌';
+      document.getElementById('fl2').textContent='যাচাই ব্যর্থ — আবার চেষ্টা করুন';
+      document.getElementById('fs').textContent=d.message;
+      document.getElementById('fs').style.color='var(--rd)';
+    }
+  },2800);
+}
+
+async function doLogin(){
+  const res=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({license:loginData.license})});
+  const d=await res.json();
+  if(!d.ok){showErr(d.message);return}
+  // নেভিগেশন
+  document.getElementById('nav-av').textContent=d.driver.name.charAt(0);
+  document.getElementById('nav-nm').textContent=d.driver.name;
+  document.getElementById('nav-lic').textContent=d.driver.license+' · '+d.driver.vehicle;
+  document.getElementById('sc-login').classList.remove('active');
+  document.getElementById('sc-app').classList.add('active');
+  if(d.snapshot)applySnap(d.snapshot);
+  addLog('info','লগইন সফল — '+d.driver.name);
+  startSSE();
+}
+
+// ── SSE ──
+function startSSE(){
+  if(evtSrc)evtSrc.close();
+  evtSrc=new EventSource('/api/events');
+  const evts=['driving_started','driving_stopped','rest_started','rest_complete','rest_tick','limit_reached','warning','day_ended','status','logout'];
+  evts.forEach(e=>evtSrc.addEventListener(e,ev=>{
+    const d=JSON.parse(ev.data);
+    if(d.snapshot)applySnap(d.snapshot);
+    if(e==='warning')showAlert('warn','⚠ '+(d.message||'সতর্কতা'));
+    if(e==='limit_reached')showAlert('danger','🚫 '+(d.message||'সীমা পূর্ণ'));
+    if(e==='rest_complete')showAlert('info','✅ '+(d.message||'বিশ্রাম সম্পন্ন'));
+    if(d.message)addLog(e==='warning'||e==='limit_reached'?'alert':e==='rest_started'||e==='rest_complete'?'rest':e==='driving_started'?'drive':'info', d.message||e);
+    if(e==='logout'){location.reload()}
+  }));
+}
+
+// ── Snapshot apply ──
+function applySnap(s){
+  const st=s.state;
+  // status card
+  const card=document.getElementById('scard');
+  card.className='scard '+(st==='blocked'?'blocked':st==='resting'?'resting':st==='driving'?'driving':st==='warning'?'warn':'idle');
+  const pulse=document.getElementById('spulse');
+  pulse.className='spulse '+(st==='blocked'?'blocked':st==='resting'?'resting':st==='driving'?'driving':'idle');
+  const lblMap={idle:'প্রস্তুত',driving:'ড্রাইভিং চলছে',resting:'বিশ্রামরত',blocked:'থামানো হয়েছে'};
+  document.getElementById('slbl').textContent=lblMap[st]||st;
+
+  // Big timer
+  const bt=document.getElementById('btimer');
+  if(st==='driving'){bt.textContent=s.cont_drive_fmt||'০:০০:০০';bt.className='btimer '+(s.cont_pct>=100?'rd':s.cont_pct>=80?'am':'gn')}
+  else if(st==='resting'){bt.textContent=s.rest_done_fmt||'০:০০:০০';bt.className='btimer bl'}
+  else{bt.textContent=s.total_drive_fmt||'০:০০:০০';bt.className='btimer mt'}
+
+  // Timer label
+  const tlMap={idle:'আজকের মোট ড্রাইভিং',driving:'একটানা চলছে (ঘ:মি:সে)',resting:'বিশ্রামের সময়',blocked:'মোট ড্রাইভিং'};
+  document.getElementById('tlbl').textContent=tlMap[st]||'';
+
+  // Rest progress
+  const rpw=document.getElementById('rp-wrap');
+  rpw.style.display=st==='resting'?'block':'none';
+  if(st==='resting'){
+    const rp=s.rest_pct||0;
+    document.getElementById('rp-f').style.width=rp+'%';
+    document.getElementById('rp-pc').textContent=rp+'%';
+  }
+
+  // Metrics
+  const fmtHM=sec=>{const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60);return h+':'+String(m).padStart(2,'0')};
+  document.getElementById('m-tot').textContent=fmtHM(s.total_drive_sec||0);
+  document.getElementById('m-con').textContent=fmtHM(s.cont_drive_sec||0);
+  document.getElementById('m-wkl').textContent=fmtHM(s.weekly_sec||0);
+  document.getElementById('m-rst').textContent=fmtHM(s.total_rest_sec||0);
+  document.getElementById('m-tot').className='mv '+(s.daily_pct>=100?'danger':s.daily_pct>=80?'warn':'ok');
+  document.getElementById('m-con').className='mv '+(s.cont_pct>=100?'danger':s.cont_pct>=80?'warn':'');
+
+  // Progress bars
+  const setBar=(pid,fid,pct)=>{
+    document.getElementById(pid).textContent=pct+'%';
+    const f=document.getElementById(fid);f.style.width=pct+'%';
+    f.style.background=pct>=100?'var(--rd)':pct>=80?'var(--am)':'var(--gn)';
+  };
+  setBar('pc-d','pf-d',s.daily_pct||0);
+  setBar('pc-c','pf-c',s.cont_pct||0);
+  setBar('pc-w','pf-w',s.weekly_pct||0);
+  // cont bar blue when safe
+  if((s.cont_pct||0)<80)document.getElementById('pf-c').style.background='var(--ac)';
+
+  // Buttons
+  const isDriving=st==='driving',isResting=st==='resting',isBlocked=st==='blocked';
+  document.getElementById('btn-start').disabled=isDriving||isResting||isBlocked||(s.daily_pct||0)>=100;
+  document.getElementById('btn-rest').disabled=!isDriving&&!isBlocked;
+  document.getElementById('btn-end').disabled=isResting;
+}
+
+// ── Drive API ──
+async function apiDrive(action){
+  const res=await fetch('/api/drive/'+action,{method:'POST'});
+  const d=await res.json();
+  if(d.snapshot)applySnap(d.snapshot);
+  if(!d.ok)showAlert('danger',d.message);
+}
+
+async function doLogout(){
+  await fetch('/api/logout',{method:'POST'});
+  if(evtSrc)evtSrc.close();
+  location.reload();
+}
+
+// ── UI Helpers ──
+function showAlert(type,msg){
+  const b=document.getElementById('alert-b');
+  b.className='alert-b show '+type;b.textContent=msg;
+  clearTimeout(b._t);if(type!=='danger')b._t=setTimeout(()=>b.classList.remove('show'),6000);
+}
+function addLog(type,msg){
+  const list=document.getElementById('log-list');
+  const now=new Date();const t=[now.getHours(),now.getMinutes(),now.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':');
+  const e=document.createElement('div');e.className='log-e';
+  e.innerHTML=`<span class="log-t">${t}</span><div class="log-d ${type}"></div><span class="log-m">${msg}</span>`;
+  list.appendChild(e);list.scrollTop=list.scrollHeight;
+}
+function switchTab(name){
+  ['dash','law','log'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('on',t===name);
+    document.getElementById('tab-btn-'+t).classList.toggle('on',t===name);
+  });
+}
+
+// ── Init: check if already logged in ──
+fetch('/api/status').then(r=>r.json()).then(d=>{
+  if(d.hw_mode==='mock')document.getElementById('hw-badge').textContent='SIM';
+  else document.getElementById('hw-badge').textContent='HW';
+  if(d.logged_in&&d.driver){
+    document.getElementById('nav-av').textContent=d.driver.name.charAt(0);
+    document.getElementById('nav-nm').textContent=d.driver.name;
+    document.getElementById('nav-lic').textContent=d.driver.license;
+    document.getElementById('sc-login').classList.remove('active');
+    document.getElementById('sc-app').classList.add('active');
+    if(d.snapshot)applySnap(d.snapshot);
+    startSSE();
+  }
+}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+2026-04-03 18:56:50,334 [WARNING] [Face] face_recognition ইনস্টল নেই — Mock mode
+2026-04-03 18:57:06,211 [WARNING] [Face] face_recognition ইনস্টল নেই — Mock mode
+2026-04-03 18:57:06,218 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 18:57:06,218 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 18:57:06,218 [INFO] [Startup] HW: Mock | Face AI: Mock
+2026-04-03 18:57:06,231 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 18:57:06,231 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 18:57:58,524 [INFO] 127.0.0.1 - - [03/Apr/2026 18:57:58] "GET / HTTP/1.1" 200 -
+2026-04-03 18:57:58,573 [INFO] 127.0.0.1 - - [03/Apr/2026 18:57:58] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 18:57:58,738 [INFO] 127.0.0.1 - - [03/Apr/2026 18:57:58] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-03 18:58:12,681 [INFO] 127.0.0.1 - - [03/Apr/2026 18:58:12] "POST /api/verify/license HTTP/1.1" 200 -
+2026-04-03 18:58:16,951 [INFO] 127.0.0.1 - - [03/Apr/2026 18:58:16] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:01:34,386 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:34] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 19:01:38,384 [INFO] [HW Mock] 🟢🟢 সবুজ PULSE — লগইন সফল
+2026-04-03 19:01:39,884 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-03 19:01:39,927 [INFO] [Login] রকিব হোসেন (DL-1234-DHK) | আজ: 0h | সপ্তাহ: 0h
+2026-04-03 19:01:39,928 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:39] "POST /api/login HTTP/1.1" 200 -
+2026-04-03 19:01:40,276 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:40] "GET /api/events HTTP/1.1" 200 -
+2026-04-03 19:01:41,596 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-03 19:01:41,597 [INFO] [Hours] ড্রাইভিং শুরু | আজ: 0:00:00 | সপ্তাহ: 0:00:00
+2026-04-03 19:01:41,604 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:41] "POST /api/drive/start HTTP/1.1" 200 -
+2026-04-03 19:01:46,204 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:01:46,207 [INFO] [Hours] কর্মদিবস শেষ | মোট: 0:00:04
+2026-04-03 19:01:46,207 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:01:46,214 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:46] "POST /api/drive/end HTTP/1.1" 200 -
+2026-04-03 19:01:54,511 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:01:54,555 [INFO] [Hours] কর্মদিবস শেষ | মোট: 0:00:04
+2026-04-03 19:01:54,559 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:01:54,559 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:01:54,561 [INFO] [Hours] কর্মদিবস শেষ | মোট: 0:00:04
+2026-04-03 19:01:54,562 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:54] "POST /api/logout HTTP/1.1" 200 -
+2026-04-03 19:01:54,885 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:54] "GET / HTTP/1.1" 200 -
+2026-04-03 19:01:55,152 [INFO] 127.0.0.1 - - [03/Apr/2026 19:01:55] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 19:02:17,247 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:17] "POST /api/verify/license HTTP/1.1" 200 -
+2026-04-03 19:02:20,461 [INFO] [HW Mock] 🔴🔴 লাল FLASH — Error
+2026-04-03 19:02:20,461 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:20] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:02:30,666 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:30] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:02:36,113 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:36] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 19:02:47,778 [INFO] [HW Mock] 🟢🟢 সবুজ PULSE — লগইন সফল
+2026-04-03 19:02:49,278 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-03 19:02:49,321 [INFO] [Login] সালাম মিয়া (DL-5678-CTG) | আজ: 0h | সপ্তাহ: 0h
+2026-04-03 19:02:49,322 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:49] "POST /api/login HTTP/1.1" 200 -
+2026-04-03 19:02:49,628 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:49] "GET /api/events HTTP/1.1" 200 -
+2026-04-03 19:02:52,106 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:02:52,107 [INFO] [Hours] কর্মদিবস শেষ | মোট: 0:00:00
+2026-04-03 19:02:52,153 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:02:52,153 [INFO] [HW Mock] ⚫ সব LED বন্ধ
+2026-04-03 19:02:52,155 [INFO] [Hours] কর্মদিবস শেষ | মোট: 0:00:00
+2026-04-03 19:02:52,156 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:52] "POST /api/logout HTTP/1.1" 200 -
+2026-04-03 19:02:52,471 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:52] "GET / HTTP/1.1" 200 -
+2026-04-03 19:02:52,733 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:52] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 19:02:56,609 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:56] "POST /api/verify/license HTTP/1.1" 200 -
+2026-04-03 19:02:59,970 [INFO] 127.0.0.1 - - [03/Apr/2026 19:02:59] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:03:04,607 [INFO] 127.0.0.1 - - [03/Apr/2026 19:03:04] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 19:32:45,436 [WARNING] [Face] face_recognition ইনস্টল নেই — Mock mode
+2026-04-03 19:32:45,441 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 19:32:45,441 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 19:32:45,441 [INFO] [Startup] HW: Mock | Face AI: Mock
+2026-04-03 19:32:45,451 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 19:32:45,451 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 19:37:38,253 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:38] "GET / HTTP/1.1" 200 -
+2026-04-03 19:37:38,289 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:38] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 19:37:40,392 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:40] "POST /api/verify/license HTTP/1.1" 200 -
+2026-04-03 19:37:43,038 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:43] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:37:48,227 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:48] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 19:37:52,487 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:52] "GET / HTTP/1.1" 200 -
+2026-04-03 19:37:52,502 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:52] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 19:37:55,416 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:55] "POST /api/verify/license HTTP/1.1" 200 -
+2026-04-03 19:37:57,774 [INFO] 127.0.0.1 - - [03/Apr/2026 19:37:57] "POST /api/verify/pin HTTP/1.1" 200 -
+2026-04-03 19:38:01,625 [INFO] 127.0.0.1 - - [03/Apr/2026 19:38:01] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 20:42:22,387 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 20:42:22,387 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 20:42:22,387 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 20:42:22,398 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 20:42:22,398 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 20:44:14,152 [INFO] 127.0.0.1 - - [03/Apr/2026 20:44:14] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 20:55:20,685 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 20:55:20,685 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 20:55:20,685 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 20:55:20,695 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 20:55:20,696 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 20:55:51,450 [ERROR] Exception on /api/admin/stats [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\main.py", line 487, in admin_stats
+    conn = get_conn()
+           ^^^^^^^^
+NameError: name 'get_conn' is not defined
+2026-04-03 20:55:51,502 [INFO] 127.0.0.1 - - [03/Apr/2026 20:55:51] "[35m[1mGET /api/admin/stats HTTP/1.1[0m" 500 -
+2026-04-03 20:56:54,914 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 20:56:54,914 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 20:56:54,914 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 20:56:54,923 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 20:56:54,923 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 20:57:25,508 [INFO] 127.0.0.1 - - [03/Apr/2026 20:57:25] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 20:57:33,854 [INFO] 127.0.0.1 - - [03/Apr/2026 20:57:33] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 20:57:47,544 [ERROR] Exception on /api/admin/add_driver [POST]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\main.py", line 423, in add_driver_admin
+    ok = add_driver(license_no, name, pin_hash, vehicle)
+         ^^^^^^^^^^
+NameError: name 'add_driver' is not defined
+2026-04-03 20:57:47,549 [INFO] 127.0.0.1 - - [03/Apr/2026 20:57:47] "[35m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 500 -
+2026-04-03 20:57:57,394 [ERROR] Exception on /api/admin/add_driver [POST]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\main.py", line 423, in add_driver_admin
+    ok = add_driver(license_no, name, pin_hash, vehicle)
+         ^^^^^^^^^^
+NameError: name 'add_driver' is not defined
+2026-04-03 20:57:57,394 [INFO] 127.0.0.1 - - [03/Apr/2026 20:57:57] "[35m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 500 -
+2026-04-03 20:59:33,177 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 20:59:33,177 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 20:59:33,177 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 20:59:33,245 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 20:59:33,245 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 21:00:02,340 [INFO] 127.0.0.1 - - [03/Apr/2026 21:00:02] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:00:02,659 [INFO] 127.0.0.1 - - [03/Apr/2026 21:00:02] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:00:02,958 [INFO] 127.0.0.1 - - [03/Apr/2026 21:00:02] "POST /api/admin/add_driver HTTP/1.1" 200 -
+2026-04-03 21:00:03,186 [INFO] 127.0.0.1 - - [03/Apr/2026 21:00:03] "GET /api/admin/logs?limit=5 HTTP/1.1" 200 -
+2026-04-03 21:03:36,645 [INFO] 127.0.0.1 - - [03/Apr/2026 21:03:36] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:03:49,284 [ERROR] Exception on /api/admin/delete_driver/DL-TEST-001 [DELETE]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\main.py", line 474, in delete_driver
+    face_path = os.path.join(FACES_DIR, f"{license_no}.jpg")
+                             ^^^^^^^^^
+NameError: name 'FACES_DIR' is not defined
+2026-04-03 21:03:49,286 [INFO] 127.0.0.1 - - [03/Apr/2026 21:03:49] "[35m[1mDELETE /api/admin/delete_driver/DL-TEST-001 HTTP/1.1[0m" 500 -
+2026-04-03 21:09:58,926 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 21:09:58,927 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 21:09:58,927 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 21:09:59,007 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 21:09:59,007 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 21:10:31,794 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:31] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:10:32,292 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:32] "POST /api/admin/add_driver HTTP/1.1" 200 -
+2026-04-03 21:10:32,552 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:32] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:10:32,790 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:32] "DELETE /api/admin/delete_driver/ZZZ-TEST-01 HTTP/1.1" 200 -
+2026-04-03 21:10:33,019 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:33] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:10:49,082 [INFO] 127.0.0.1 - - [03/Apr/2026 21:10:49] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:12:00,101 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:00] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:12:00,481 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:00] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:12:00,715 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:00] "GET /api/admin/logs?limit=3 HTTP/1.1" 200 -
+2026-04-03 21:12:01,007 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:01] "POST /api/admin/add_driver HTTP/1.1" 200 -
+2026-04-03 21:12:01,311 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:01] "DELETE /api/admin/delete_driver/ADMIN-TEST HTTP/1.1" 200 -
+2026-04-03 21:12:01,553 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:01] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:12:38,669 [INFO] [HW Mock] 🔴🔴 লাল FLASH — Error
+2026-04-03 21:12:38,670 [INFO] 127.0.0.1 - - [03/Apr/2026 21:12:38] "POST /api/verify/face HTTP/1.1" 200 -
+2026-04-03 21:13:51,426 [INFO] 127.0.0.1 - - [03/Apr/2026 21:13:51] "GET / HTTP/1.1" 200 -
+2026-04-03 21:13:51,797 [INFO] 127.0.0.1 - - [03/Apr/2026 21:13:51] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:13:52,033 [INFO] 127.0.0.1 - - [03/Apr/2026 21:13:52] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 21:13:52,270 [INFO] 127.0.0.1 - - [03/Apr/2026 21:13:52] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:13:52,501 [INFO] 127.0.0.1 - - [03/Apr/2026 21:13:52] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:20:52,467 [INFO] 127.0.0.1 - - [03/Apr/2026 21:20:52] "GET / HTTP/1.1" 200 -
+2026-04-03 21:20:52,566 [INFO] 127.0.0.1 - - [03/Apr/2026 21:20:52] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 21:20:58,710 [INFO] 127.0.0.1 - - [03/Apr/2026 21:20:58] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:20:59,018 [INFO] 127.0.0.1 - - [03/Apr/2026 21:20:59] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:20:59,053 [INFO] 127.0.0.1 - - [03/Apr/2026 21:20:59] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:22:43,524 [ERROR] [Config] Failed to load config: no such table: config, using defaults
+2026-04-03 21:22:43,538 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 21:22:43,538 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 21:22:43,538 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 21:22:43,547 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 21:22:43,547 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 21:24:30,976 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 21:24:30,983 [INFO] [Startup] 0 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 21:24:30,983 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 21:24:30,983 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 21:24:30,992 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 21:24:30,992 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 21:27:32,608 [INFO] 127.0.0.1 - - [03/Apr/2026 21:27:32] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:27:47,901 [INFO] [Config] Updated: daily_limit_sec
+2026-04-03 21:27:47,902 [INFO] 127.0.0.1 - - [03/Apr/2026 21:27:47] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:28:13,526 [INFO] 127.0.0.1 - - [03/Apr/2026 21:28:13] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:31:32,225 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 21:31:32,233 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 21:31:32,233 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 21:31:32,257 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 21:31:32,266 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 21:31:32,266 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 21:32:44,426 [INFO] 127.0.0.1 - - [03/Apr/2026 21:32:44] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:32:44,816 [INFO] [Config] Updated: daily_limit_sec
+2026-04-03 21:32:44,817 [INFO] 127.0.0.1 - - [03/Apr/2026 21:32:44] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:32:45,046 [INFO] 127.0.0.1 - - [03/Apr/2026 21:32:45] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:32:45,348 [INFO] [Config] Reset to defaults
+2026-04-03 21:32:45,348 [INFO] 127.0.0.1 - - [03/Apr/2026 21:32:45] "POST /api/admin/config/reset HTTP/1.1" 200 -
+2026-04-03 21:32:45,589 [INFO] 127.0.0.1 - - [03/Apr/2026 21:32:45] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:33:33,976 [INFO] 127.0.0.1 - - [03/Apr/2026 21:33:33] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 21:34:54,518 [INFO] 127.0.0.1 - - [03/Apr/2026 21:34:54] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:35:55,776 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:55] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:35:55,822 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:55] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:35:56,040 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:56] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:35:57,284 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:57] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:35:57,305 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:57] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:35:57,532 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:57] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:35:59,680 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:59] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:35:59,702 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:59] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:35:59,943 [INFO] 127.0.0.1 - - [03/Apr/2026 21:35:59] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:36:23,274 [INFO] 127.0.0.1 - - [03/Apr/2026 21:36:23] "GET / HTTP/1.1" 200 -
+2026-04-03 21:36:23,504 [INFO] 127.0.0.1 - - [03/Apr/2026 21:36:23] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:36:23,753 [INFO] 127.0.0.1 - - [03/Apr/2026 21:36:23] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 21:36:24,001 [INFO] 127.0.0.1 - - [03/Apr/2026 21:36:24] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:41:42,551 [INFO] 127.0.0.1 - - [03/Apr/2026 21:41:42] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:41:42,615 [INFO] 127.0.0.1 - - [03/Apr/2026 21:41:42] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:41:42,811 [INFO] 127.0.0.1 - - [03/Apr/2026 21:41:42] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:48:50,509 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:50] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:48:50,551 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:50] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:48:50,776 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:50] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:48:51,396 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:51] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:48:51,431 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:51] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:48:51,663 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:51] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:48:53,956 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:53] "GET / HTTP/1.1" 200 -
+2026-04-03 21:48:53,977 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:53] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 21:48:59,289 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:59] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:48:59,606 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:59] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:48:59,621 [INFO] 127.0.0.1 - - [03/Apr/2026 21:48:59] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 21:51:03,656 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:03,656 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:03] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:51:05,553 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:05,553 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:05] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:51:06,772 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:06,772 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:06] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:51:06,939 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:06,939 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:06] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:51:24,871 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:24,872 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:24] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:51:39,620 [ERROR] [Face] সংরক্ষণ ব্যর্থ: OpenCV(4.13.0) D:\a\opencv-python\opencv-python\opencv\modules\imgcodecs\src\loadsave.cpp:1310: error: (-215:Assertion failed) !buf.empty() in function 'cv::imdecode_'
+
+2026-04-03 21:51:39,620 [INFO] 127.0.0.1 - - [03/Apr/2026 21:51:39] "POST /api/admin/register_face HTTP/1.1" 200 -
+2026-04-03 21:58:05,038 [INFO] 127.0.0.1 - - [03/Apr/2026 21:58:05] "GET /admin HTTP/1.1" 200 -
+2026-04-03 21:58:05,085 [INFO] 127.0.0.1 - - [03/Apr/2026 21:58:05] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 21:58:05,288 [INFO] 127.0.0.1 - - [03/Apr/2026 21:58:05] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 22:59:24,674 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:24] "GET / HTTP/1.1" 200 -
+2026-04-03 22:59:24,726 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:24] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 22:59:29,293 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:29] "[33mGET /admijn HTTP/1.1[0m" 404 -
+2026-04-03 22:59:34,168 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:34] "GET /admin HTTP/1.1" 200 -
+2026-04-03 22:59:34,444 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:34] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 22:59:34,508 [INFO] 127.0.0.1 - - [03/Apr/2026 22:59:34] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 23:30:04,974 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:33:37,069 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:34:06,439 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:35:30,779 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:35:31,817 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 23:35:31,817 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 23:35:31,858 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 23:35:31,868 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 23:35:31,869 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 23:36:59,275 [INFO] 127.0.0.1 - - [03/Apr/2026 23:36:59] "GET /api/health HTTP/1.1" 200 -
+2026-04-03 23:36:59,680 [INFO] 127.0.0.1 - - [03/Apr/2026 23:36:59] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 23:36:59,928 [INFO] 127.0.0.1 - - [03/Apr/2026 23:36:59] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:37:00,204 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:00] "POST /api/admin/add_driver HTTP/1.1" 200 -
+2026-04-03 23:37:00,500 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:00] "DELETE /api/admin/delete_driver/TEST-124 HTTP/1.1" 200 -
+2026-04-03 23:37:00,724 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:00] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 23:37:13,196 [INFO] [Config] Updated: warn_weekly_hours
+2026-04-03 23:37:13,197 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:13] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-03 23:37:13,477 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:13] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 23:37:13,777 [INFO] [Config] Reset to defaults
+2026-04-03 23:37:13,777 [INFO] 127.0.0.1 - - [03/Apr/2026 23:37:13] "POST /api/admin/config/reset HTTP/1.1" 200 -
+2026-04-03 23:38:11,085 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:11] "GET /api/health HTTP/1.1" 200 -
+2026-04-03 23:38:11,489 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:11] "GET /admin HTTP/1.1" 200 -
+2026-04-03 23:38:11,721 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:11] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 23:38:11,960 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:11] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:38:30,320 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:30] "GET /api/health HTTP/1.1" 200 -
+2026-04-03 23:38:30,710 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:30] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-03 23:38:30,943 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:30] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:38:44,718 [INFO] 127.0.0.1 - - [03/Apr/2026 23:38:44] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:39:00,106 [INFO] 127.0.0.1 - - [03/Apr/2026 23:39:00] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:39:24,429 [INFO] 127.0.0.1 - - [03/Apr/2026 23:39:24] "[31m[1mPOST /api/admin/add_driver HTTP/1.1[0m" 400 -
+2026-04-03 23:46:14,088 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:14] "GET /admin HTTP/1.1" 200 -
+2026-04-03 23:46:14,130 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:14] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 23:46:14,340 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:14] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 23:46:15,274 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:15] "GET /admin HTTP/1.1" 200 -
+2026-04-03 23:46:15,292 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:15] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 23:46:15,538 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:15] "GET /admin HTTP/1.1" 200 -
+2026-04-03 23:46:15,679 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:15] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 23:46:15,860 [INFO] 127.0.0.1 - - [03/Apr/2026 23:46:15] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-03 23:54:18,638 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:55:40,474 [INFO] [Config] Loaded 9 settings from database
+2026-04-03 23:55:41,547 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 0 নিবন্ধিত
+2026-04-03 23:55:41,547 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-03 23:55:41,547 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-03 23:55:41,614 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.100:5000
+2026-04-03 23:55:41,614 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-03 23:57:34,457 [INFO] 127.0.0.1 - - [03/Apr/2026 23:57:34] "GET / HTTP/1.1" 200 -
+2026-04-03 23:57:34,500 [INFO] 127.0.0.1 - - [03/Apr/2026 23:57:34] "GET /api/status HTTP/1.1" 200 -
+2026-04-03 23:58:29,942 [INFO] 127.0.0.1 - - [03/Apr/2026 23:58:29] "GET /admin HTTP/1.1" 200 -
+2026-04-03 23:58:30,251 [INFO] 127.0.0.1 - - [03/Apr/2026 23:58:30] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-03 23:58:30,282 [INFO] 127.0.0.1 - - [03/Apr/2026 23:58:30] "GET /api/admin/stats HTTP/1.1" 200 -

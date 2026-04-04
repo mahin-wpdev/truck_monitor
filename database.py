@@ -1,0 +1,270 @@
+"""
+database.py — SQLite ডেটাবেজ মডিউল
+Driver profiles, sessions, logs সংরক্ষণ
+"""
+import sqlite3
+import os
+import json
+from datetime import datetime
+
+DB_PATH = os.path.join(os.path.dirname(__file__), "data", "drivers.db")
+
+
+def get_conn():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    """ডেটাবেজ টেবিল তৈরি করুন (প্রথমবার)"""
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+    conn = get_conn()
+    c = conn.cursor()
+
+    c.executescript("""
+        CREATE TABLE IF NOT EXISTS drivers (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            license     TEXT UNIQUE NOT NULL,
+            name        TEXT NOT NULL,
+            pin_hash    TEXT NOT NULL,
+            vehicle     TEXT NOT NULL,
+            face_file   TEXT,
+            active      INTEGER DEFAULT 1,
+            created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+        );
+
+        CREATE TABLE IF NOT EXISTS sessions (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            driver_id       INTEGER NOT NULL,
+            date            TEXT NOT NULL,
+            started_at      TEXT,
+            ended_at        TEXT,
+            total_drive_sec INTEGER DEFAULT 0,
+            total_rest_sec  INTEGER DEFAULT 0,
+            weekly_sec      INTEGER DEFAULT 0,
+            status          TEXT DEFAULT 'active',
+            FOREIGN KEY (driver_id) REFERENCES drivers(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS logs (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            session_id  INTEGER,
+            driver_id   INTEGER,
+            timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
+            type        TEXT NOT NULL,
+            message     TEXT NOT NULL,
+            FOREIGN KEY (session_id) REFERENCES sessions(id)
+        );
+
+        CREATE TABLE IF NOT EXISTS login_attempts (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            license     TEXT,
+            timestamp   TEXT DEFAULT CURRENT_TIMESTAMP,
+            success     INTEGER DEFAULT 0,
+            fail_reason TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS config (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+
+        -- Insert default configuration (Bangladesh Motor Vehicle Act 1983)
+        INSERT OR IGNORE INTO config (key, value) VALUES
+            ('daily_limit_sec', '28800'),      -- 8 hours in seconds
+            ('cont_limit_sec', '14400'),       -- 4 hours in seconds
+            ('weekly_limit_sec', '172800'),    -- 48 hours in seconds
+            ('rest_required_sec', '1800'),     -- 30 minutes in seconds
+            ('warn_before_sec', '1800'),       -- 30 minutes warning
+            ('warn_weekly_hours', '1');        -- 1 hour warning
+    """)
+    conn.commit()
+    conn.close()
+    print("[DB] ডেটাবেজ প্রস্তুত:", DB_PATH)
+
+
+# ── Driver Operations ──────────────────────────────────────────────
+
+def get_driver_by_license(license_no):
+    conn = get_conn()
+    row = conn.execute(
+        "SELECT * FROM drivers WHERE license = ? AND active = 1",
+        (license_no.upper(),)
+    ).fetchone()
+    conn.close()
+    return dict(row) if row else None
+
+
+def add_driver(license_no, name, pin_hash, vehicle, face_file=None):
+    conn = get_conn()
+    try:
+        conn.execute(
+            "INSERT INTO drivers (license, name, pin_hash, vehicle, face_file) VALUES (?,?,?,?,?)",
+            (license_no.upper(), name, pin_hash, vehicle, face_file)
+        )
+        conn.commit()
+        return True
+    except sqlite3.IntegrityError:
+        return False
+    finally:
+        conn.close()
+
+
+def update_driver_face(license_no, face_file):
+    conn = get_conn()
+    conn.execute(
+        "UPDATE drivers SET face_file = ? WHERE license = ?",
+        (face_file, license_no.upper())
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_all_drivers():
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT id, license, name, vehicle, face_file, created_at FROM drivers WHERE active = 1"
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+# ── Session Operations ─────────────────────────────────────────────
+
+def create_session(driver_id, weekly_sec=0):
+    conn = get_conn()
+    today = datetime.now().strftime("%Y-%m-%d")
+    now = datetime.now().isoformat()
+    c = conn.execute(
+        "INSERT INTO sessions (driver_id, date, started_at, weekly_sec) VALUES (?,?,?,?)",
+        (driver_id, today, now, weekly_sec)
+    )
+    sid = c.lastrowid
+    conn.commit()
+    conn.close()
+    return sid
+
+
+def update_session(session_id, total_drive_sec, total_rest_sec, status="active"):
+    conn = get_conn()
+    conn.execute(
+        """UPDATE sessions
+           SET total_drive_sec=?, total_rest_sec=?, status=?,
+               ended_at=CASE WHEN ? != 'active' THEN CURRENT_TIMESTAMP ELSE ended_at END
+           WHERE id=?""",
+        (total_drive_sec, total_rest_sec, status, status, session_id)
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_today_drive_sec(driver_id):
+    """আজকের মোট ড্রাইভিং সেকেন্ড"""
+    conn = get_conn()
+    today = datetime.now().strftime("%Y-%m-%d")
+    row = conn.execute(
+        "SELECT SUM(total_drive_sec) as total FROM sessions WHERE driver_id=? AND date=?",
+        (driver_id, today)
+    ).fetchone()
+    conn.close()
+    return row["total"] or 0
+
+
+def get_weekly_drive_sec(driver_id):
+    """এই সপ্তাহের মোট ড্রাইভিং সেকেন্ড (শেষ ৭ দিন)"""
+    conn = get_conn()
+    row = conn.execute(
+        """SELECT SUM(total_drive_sec) as total FROM sessions
+           WHERE driver_id=? AND date >= date('now', '-6 days')""",
+        (driver_id,)
+    ).fetchone()
+    conn.close()
+    return row["total"] or 0
+
+
+def get_sessions_history(driver_id, limit=10):
+    conn = get_conn()
+    rows = conn.execute(
+        """SELECT s.*, d.name, d.license FROM sessions s
+           JOIN drivers d ON s.driver_id = d.id
+           WHERE s.driver_id = ? ORDER BY s.started_at DESC LIMIT ?""",
+        (driver_id, limit)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+# ── Log Operations ─────────────────────────────────────────────────
+
+def add_log(session_id, driver_id, log_type, message):
+    conn = get_conn()
+    conn.execute(
+        "INSERT INTO logs (session_id, driver_id, type, message) VALUES (?,?,?,?)",
+        (session_id, driver_id, log_type, message)
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_session_logs(session_id, limit=50):
+    conn = get_conn()
+    rows = conn.execute(
+        "SELECT * FROM logs WHERE session_id=? ORDER BY timestamp DESC LIMIT ?",
+        (session_id, limit)
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def add_login_attempt(license_no, success, fail_reason=None):
+    conn = get_conn()
+    conn.execute(
+        "INSERT INTO login_attempts (license, success, fail_reason) VALUES (?,?,?)",
+        (license_no, 1 if success else 0, fail_reason)
+    )
+    conn.commit()
+    conn.close()
+
+
+def count_recent_fails(license_no, minutes=5):
+    """শেষ N মিনিটে কতবার ব্যর্থ হয়েছে"""
+    conn = get_conn()
+    row = conn.execute(
+        """SELECT COUNT(*) as cnt FROM login_attempts
+           WHERE license=? AND success=0
+           AND timestamp >= datetime('now', ? || ' minutes')""",
+        (license_no, f"-{minutes}")
+    ).fetchone()
+    conn.close()
+    return row["cnt"] or 0
+
+
+# ── Configuration Management ─────────────────────────────────────────
+
+def get_config(key, default=None):
+    """Get a configuration value (returns as string, convert as needed)"""
+    conn = get_conn()
+    row = conn.execute("SELECT value FROM config WHERE key = ?", (key,)).fetchone()
+    conn.close()
+    return row["value"] if row else default
+
+
+def set_config(key, value):
+    """Set a configuration value"""
+    conn = get_conn()
+    conn.execute(
+        "INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)",
+        (key, str(value))
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_all_config():
+    """Get all configuration as dict"""
+    conn = get_conn()
+    rows = conn.execute("SELECT key, value FROM config").fetchall()
+    conn.close()
+    return {row["key"]: row["value"] for row in rows}
+
