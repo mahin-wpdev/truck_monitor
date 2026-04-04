@@ -831,3 +831,102 @@ NameError: name 'FACES_DIR' is not defined
 2026-04-04 19:07:53,167 [INFO] 127.0.0.1 - - [04/Apr/2026 19:07:53] "GET /api/admin/stats HTTP/1.1" 200 -
 2026-04-04 19:08:00,557 [INFO] 127.0.0.1 - - [04/Apr/2026 19:08:00] "GET /api/admin/logs?limit=50 HTTP/1.1" 200 -
 2026-04-04 19:11:25,299 [INFO] 127.0.0.1 - - [04/Apr/2026 19:11:25] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-04 21:16:51,587 [INFO] [Config] Loaded 9 settings from database
+2026-04-04 21:16:52,820 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-04 21:16:58,946 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-04 21:16:58,949 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 1 নিবন্ধিত
+2026-04-04 21:16:58,949 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-04 21:16:58,990 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-04 21:16:58,990 [INFO] =======================================================
+2026-04-04 21:16:58,990 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-04 21:16:58,990 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-04 21:16:58,990 [INFO]   Hardware: সিমুলেশন (Mock)
+2026-04-04 21:16:58,990 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-04 21:16:58,990 [INFO] =======================================================
+2026-04-04 21:16:59,031 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.102:5000
+2026-04-04 21:16:59,031 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-04 21:17:02,731 [INFO] 127.0.0.1 - - [04/Apr/2026 21:17:02] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:17:14,014 [INFO] 127.0.0.1 - - [04/Apr/2026 21:17:14] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:17:59,391 [INFO] 127.0.0.1 - - [04/Apr/2026 21:17:59] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:18:06,059 [INFO] 127.0.0.1 - - [04/Apr/2026 21:18:06] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:18:31,817 [INFO] 127.0.0.1 - - [04/Apr/2026 21:18:31] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:19:10,436 [INFO] [Config] Loaded 9 settings from database
+2026-04-04 21:19:11,572 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.102:5000
+2026-04-04 21:19:11,572 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-04 21:19:11,574 [INFO]  * Restarting with stat
+2026-04-04 21:19:11,872 [INFO] [Config] Loaded 9 settings from database
+2026-04-04 21:19:12,931 [WARNING]  * Debugger is active!
+2026-04-04 21:19:12,980 [INFO]  * Debugger PIN: 436-537-015
+2026-04-04 21:19:23,951 [INFO] 127.0.0.1 - - [04/Apr/2026 21:19:23] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:20:17,577 [INFO] 127.0.0.1 - - [04/Apr/2026 21:20:17] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:22:44,132 [INFO] [Config] Loaded 9 settings from database
+2026-04-04 21:22:45,131 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-04 21:22:50,958 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-04 21:22:50,958 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 1 নিবন্ধিত
+2026-04-04 21:22:50,958 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-04 21:22:50,968 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-04 21:22:50,968 [INFO] =======================================================
+2026-04-04 21:22:50,968 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-04 21:22:50,968 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-04 21:22:50,968 [INFO]   Hardware: সিমুলেশন (Mock)
+2026-04-04 21:22:50,968 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-04 21:22:50,968 [INFO] =======================================================
+2026-04-04 21:22:50,978 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.102:5000
+2026-04-04 21:22:50,978 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-04 21:22:58,385 [INFO] 127.0.0.1 - - [04/Apr/2026 21:22:58] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:23:25,923 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:25] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:23:33,696 [INFO] [Config] Updated: daily_limit_sec
+2026-04-04 21:23:33,696 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:33] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:23:38,113 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:38] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:23:46,919 [INFO] [Config] Updated: weekly_limit_sec
+2026-04-04 21:23:46,920 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:46] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:23:47,169 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:47] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:23:55,894 [INFO] [Config] Reset to defaults
+2026-04-04 21:23:55,894 [INFO] 127.0.0.1 - - [04/Apr/2026 21:23:55] "POST /api/admin/config/reset HTTP/1.1" 200 -
+2026-04-04 21:24:07,826 [INFO] 127.0.0.1 - - [04/Apr/2026 21:24:07] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:25,690 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:25] "GET /api/status HTTP/1.1" 200 -
+2026-04-04 21:25:33,820 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:33] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:25:47,747 [INFO] [Config] Updated: daily_limit_sec
+2026-04-04 21:25:47,747 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:47] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:47,991 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:47] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:48,264 [INFO] [Config] Updated: rest_required_sec
+2026-04-04 21:25:48,264 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:48] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:48,499 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:48] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:48,795 [INFO] [Config] Updated: warn_before_sec
+2026-04-04 21:25:48,795 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:48] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:49,044 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:49] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:25:58,329 [INFO] [Config] Reset to defaults
+2026-04-04 21:25:58,329 [INFO] 127.0.0.1 - - [04/Apr/2026 21:25:58] "POST /api/admin/config/reset HTTP/1.1" 200 -
+2026-04-04 21:26:36,574 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:36] "GET / HTTP/1.1" 200 -
+2026-04-04 21:26:36,631 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:36] "GET /api/status HTTP/1.1" 200 -
+2026-04-04 21:26:36,840 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:36] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-04 21:26:43,181 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:43] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:26:43,204 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:43] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-04 21:26:43,432 [INFO] 127.0.0.1 - - [04/Apr/2026 21:26:43] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-04 21:28:15,604 [INFO] [Config] Updated: daily_limit_sec, cont_limit_sec, rest_required_sec, warn_before_sec
+2026-04-04 21:28:15,604 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:15] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:16,117 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:16] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:21,425 [INFO] [Config] Updated: daily_limit_sec, cont_limit_sec, weekly_limit_sec, rest_required_sec, warn_before_sec
+2026-04-04 21:28:21,425 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:21] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:21,939 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:21] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:24,195 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:24] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:24,561 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:24] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:25,051 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:25] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:25,305 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:25] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:25,355 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:25] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-04 21:28:27,403 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:27] "GET /api/admin/logs?limit=50 HTTP/1.1" 200 -
+2026-04-04 21:28:29,063 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:29] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-04 21:28:33,728 [INFO] 127.0.0.1 - - [04/Apr/2026 21:28:33] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-04 21:45:36,547 [INFO] 127.0.0.1 - - [04/Apr/2026 21:45:36] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-04 21:46:26,236 [INFO] 127.0.0.1 - - [04/Apr/2026 21:46:26] "GET /admin HTTP/1.1" 200 -
+2026-04-04 21:46:26,543 [INFO] 127.0.0.1 - - [04/Apr/2026 21:46:26] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-04 21:46:26,598 [INFO] 127.0.0.1 - - [04/Apr/2026 21:46:26] "GET /api/admin/stats HTTP/1.1" 200 -

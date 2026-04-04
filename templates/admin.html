@@ -202,38 +202,59 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 </div>
 <div id="config-alert" class="alert"></div>
 
-<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা (ঘণ্টা)</h3>
+<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা (ঘণ্টা:মিনিট:সেকেন্ড)</h3>
 <div class="mg">
 <div class="mc">
 <div class="ml">দৈনিক সীমা</div>
 <div class="mv" id="cfg-daily">-</div>
-<input type="range" id="cfg-daily-slider" min="1" max="12" step="0.5" value="8" oninput="document.getElementById('cfg-daily-val').textContent = this.value + 'h'; updateDailySec()">
-<div style="text-align:center;margin-top:.5rem">
+<input type="range" id="cfg-daily-slider" min="0" max="12" step="0.016666" value="8" oninput="updateDailyFromSlider()">
+<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
 <button class="btn btn-blue btn-sm" onclick="decreaseDaily()">-</button>
-<span id="cfg-daily-val" style="margin:0 .5rem;font-weight:600">8h</span>
+<span id="cfg-daily-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">8:00:00</span>
 <button class="btn btn-blue btn-sm" onclick="increaseDaily()">+</button>
+</div>
+<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
+<input type="number" id="cfg-daily-h" min="0" max="99" value="8" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-daily-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-daily-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
 </div>
 </div>
 
 <div class="mc">
 <div class="ml">একটানা সর্বোচ্চ</div>
 <div class="mv" id="cfg-cont">-</div>
-<input type="range" id="cfg-cont-slider" min="1" max="8" step="0.5" value="4" oninput="document.getElementById('cfg-cont-val').textContent = this.value + 'h'; updateContSec()">
-<div style="text-align:center;margin-top:.5rem">
+<input type="range" id="cfg-cont-slider" min="0" max="8" step="0.016666" value="4" oninput="updateContFromSlider()">
+<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
 <button class="btn btn-blue btn-sm" onclick="decreaseCont()">-</button>
-<span id="cfg-cont-val" style="margin:0 .5rem;font-weight:600">4h</span>
+<span id="cfg-cont-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">4:00:00</span>
 <button class="btn btn-blue btn-sm" onclick="increaseCont()">+</button>
+</div>
+<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
+<input type="number" id="cfg-cont-h" min="0" max="99" value="4" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-cont-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-cont-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
 </div>
 </div>
 
 <div class="mc">
 <div class="ml">সাপ্তাহিক সীমা</div>
 <div class="mv" id="cfg-weekly">-</div>
-<input type="range" id="cfg-weekly-slider" min="12" max="60" step="1" value="48" oninput="document.getElementById('cfg-weekly-val').textContent = this.value + 'h'; updateWeeklySec()">
-<div style="text-align:center;margin-top:.5rem">
+<input type="range" id="cfg-weekly-slider" min="0" max="168" step="0.016666" value="48" oninput="updateWeeklyFromSlider()">
+<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
 <button class="btn btn-blue btn-sm" onclick="decreaseWeekly()">-</button>
-<span id="cfg-weekly-val" style="margin:0 .5rem;font-weight:600">48h</span>
+<span id="cfg-weekly-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">48:00:00</span>
 <button class="btn btn-blue btn-sm" onclick="increaseWeekly()">+</button>
+</div>
+<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
+<input type="number" id="cfg-weekly-h" min="0" max="999" value="48" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-weekly-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-weekly-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
 </div>
 </div>
 </div>
@@ -243,22 +264,32 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <div class="mc">
 <div class="ml">বাধ্যতামূলক বিশ্রাম সময়</div>
 <div class="mv" id="cfg-rest">-</div>
-<input type="range" id="cfg-rest-slider" min="10" max="60" step="5" value="30" oninput="document.getElementById('cfg-rest-val').textContent = this.value + 'm'; updateRestSec()">
-<div style="text-align:center;margin-top:.5rem">
+<input type="range" id="cfg-rest-slider" min="0" max="60" step="0.016666" value="30" oninput="updateRestFromSlider()">
+<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
 <button class="btn btn-blue btn-sm" onclick="decreaseRest()">-</button>
-<span id="cfg-rest-val" style="margin:0 .5rem;font-weight:600">30m</span>
+<span id="cfg-rest-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">30:00</span>
 <button class="btn btn-blue btn-sm" onclick="increaseRest()">+</button>
+</div>
+<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
+<input type="number" id="cfg-rest-m" min="0" max="99" value="30" style="width:45px;padding:4px;text-align:center" onchange="updateRestFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-rest-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateRestFromInputs()">
 </div>
 </div>
 
 <div class="mc">
 <div class="ml">সতর্কতা (এডভান্স)</div>
 <div class="mv" id="cfg-warn">-</div>
-<input type="range" id="cfg-warn-slider" min="5" max="60" step="5" value="30" oninput="document.getElementById('cfg-warn-val').textContent = this.value + 'm'; updateWarnSec()">
-<div style="text-align:center;margin-top:.5rem">
+<input type="range" id="cfg-warn-slider" min="0" max="60" step="0.016666" value="30" oninput="updateWarnFromSlider()">
+<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
 <button class="btn btn-blue btn-sm" onclick="decreaseWarn()">-</button>
-<span id="cfg-warn-val" style="margin:0 .5rem;font-weight:600">30m</span>
+<span id="cfg-warn-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">30:00</span>
 <button class="btn btn-blue btn-sm" onclick="increaseWarn()">+</button>
+</div>
+<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
+<input type="number" id="cfg-warn-m" min="0" max="99" value="30" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
+<span>:</span>
+<input type="number" id="cfg-warn-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
 </div>
 </div>
 </div>
@@ -517,177 +548,279 @@ loadStats();
 
 let currentConfig = {};
 
-async function loadConfig() {
-try {
-const res = await fetch('/api/admin/config');
-const data = await res.json();
-currentConfig = {
-daily: data.hours.daily_limit_sec,
-cont: data.hours.cont_limit_sec,
-weekly: data.hours.weekly_limit_sec,
-rest: data.hours.rest_required_sec,
-warn: data.hours.warn_before_sec
-};
-
-// Update display
-updateConfigDisplay();
-
-// Update sliders
-document.getElementById('cfg-daily-slider').value = currentConfig.daily / 3600;
-document.getElementById('cfg-cont-slider').value = currentConfig.cont / 3600;
-document.getElementById('cfg-weekly-slider').value = currentConfig.weekly / 3600;
-document.getElementById('cfg-rest-slider').value = currentConfig.rest / 60;
-document.getElementById('cfg-warn-slider').value = currentConfig.warn / 60;
-
-showAlert('config-alert', 'কনফিগ লোড হয়েছে', 'success');
-} catch (err) {
-showAlert('config-alert', 'লোড ব্যর্থ: ' + err.message, 'danger');
-}
+// Convert seconds to H:M:S string for display
+function formatHMS(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
 }
 
-function updateConfigDisplay() {
-document.getElementById('cfg-daily').textContent = formatHrs(currentConfig.daily);
-document.getElementById('cfg-cont').textContent = formatHrs(currentConfig.cont);
-document.getElementById('cfg-weekly').textContent = formatHrs(currentConfig.weekly);
-document.getElementById('cfg-rest').textContent = formatHrs(currentConfig.rest);
-document.getElementById('cfg-warn').textContent = formatHrs(currentConfig.warn);
-
-document.getElementById('cfg-daily-val').textContent = (currentConfig.daily/3600).toFixed(1).replace('.0','') + 'h';
-document.getElementById('cfg-cont-val').textContent = (currentConfig.cont/3600).toFixed(1).replace('.0','') + 'h';
-document.getElementById('cfg-weekly-val').textContent = (currentConfig.weekly/3600).toFixed(0) + 'h';
-document.getElementById('cfg-rest-val').textContent = (currentConfig.rest/60).toFixed(0) + 'm';
-document.getElementById('cfg-warn-val').textContent = (currentConfig.warn/60).toFixed(0) + 'm';
+// Parse H:M:S to seconds
+function parseHMS(h, m, s) {
+    return parseInt(h) * 3600 + parseInt(m) * 60 + parseInt(s);
 }
 
-function formatHrs(seconds) {
-const h = Math.floor(seconds / 3600);
-const m = Math.floor((seconds % 3600) / 60);
-return `${h}:${m.toString().padStart(2, '0')}:00`;
+// Update slider and inputs from currentConfig value
+function syncDailyUI() {
+    const totalSec = currentConfig.daily;
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    document.getElementById('cfg-daily-slider').value = totalSec / 3600;
+    document.getElementById('cfg-daily-h').value = h;
+    document.getElementById('cfg-daily-m').value = m;
+    document.getElementById('cfg-daily-s').value = s;
+    document.getElementById('cfg-daily-val').textContent = formatHMS(totalSec);
+    document.getElementById('cfg-daily').textContent = formatHMS(totalSec);
 }
 
-function updateDailySec() {
-const hrs = parseFloat(document.getElementById('cfg-daily-slider').value);
-currentConfig.daily = hrs * 3600;
+function syncContUI() {
+    const totalSec = currentConfig.cont;
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    document.getElementById('cfg-cont-slider').value = totalSec / 3600;
+    document.getElementById('cfg-cont-h').value = h;
+    document.getElementById('cfg-cont-m').value = m;
+    document.getElementById('cfg-cont-s').value = s;
+    document.getElementById('cfg-cont-val').textContent = formatHMS(totalSec);
+    document.getElementById('cfg-cont').textContent = formatHMS(totalSec);
 }
 
-function updateContSec() {
-const hrs = parseFloat(document.getElementById('cfg-cont-slider').value);
-currentConfig.cont = hrs * 3600;
+function syncWeeklyUI() {
+    const totalSec = currentConfig.weekly;
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+
+    document.getElementById('cfg-weekly-slider').value = totalSec / 3600;
+    document.getElementById('cfg-weekly-h').value = h;
+    document.getElementById('cfg-weekly-m').value = m;
+    document.getElementById('cfg-weekly-s').value = s;
+    document.getElementById('cfg-weekly-val').textContent = formatHMS(totalSec);
+    document.getElementById('cfg-weekly').textContent = formatHMS(totalSec);
 }
 
-function updateWeeklySec() {
-const hrs = parseFloat(document.getElementById('cfg-weekly-slider').value);
-currentConfig.weekly = hrs * 3600;
+function syncRestUI() {
+    const totalSec = currentConfig.rest;
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+
+    document.getElementById('cfg-rest-slider').value = totalSec / 60;
+    document.getElementById('cfg-rest-m').value = m;
+    document.getElementById('cfg-rest-s').value = s;
+    document.getElementById('cfg-rest-val').textContent = formatHMS(totalSec);
+    document.getElementById('cfg-rest').textContent = formatHMS(totalSec);
 }
 
-function updateRestSec() {
-const mins = parseFloat(document.getElementById('cfg-rest-slider').value);
-currentConfig.rest = mins * 60;
+function syncWarnUI() {
+    const totalSec = currentConfig.warn;
+    const m = Math.floor(totalSec / 60);
+    const s = totalSec % 60;
+
+    document.getElementById('cfg-warn-slider').value = totalSec / 60;
+    document.getElementById('cfg-warn-m').value = m;
+    document.getElementById('cfg-warn-s').value = s;
+    document.getElementById('cfg-warn-val').textContent = formatHMS(totalSec);
+    document.getElementById('cfg-warn').textContent = formatHMS(totalSec);
 }
 
-function updateWarnSec() {
-const mins = parseFloat(document.getElementById('cfg-warn-slider').value);
-currentConfig.warn = mins * 60;
+// Slider update functions (call when slider moves)
+function updateDailyFromSlider() {
+    const hrs = parseFloat(document.getElementById('cfg-daily-slider').value);
+    currentConfig.daily = Math.round(hrs * 3600);
+    syncDailyUI();
 }
 
+function updateContFromSlider() {
+    const hrs = parseFloat(document.getElementById('cfg-cont-slider').value);
+    currentConfig.cont = Math.round(hrs * 3600);
+    syncContUI();
+}
+
+function updateWeeklyFromSlider() {
+    const hrs = parseFloat(document.getElementById('cfg-weekly-slider').value);
+    currentConfig.weekly = Math.round(hrs * 3600);
+    syncWeeklyUI();
+}
+
+function updateRestFromSlider() {
+    const mins = parseFloat(document.getElementById('cfg-rest-slider').value);
+    currentConfig.rest = Math.round(mins * 60);
+    syncRestUI();
+}
+
+function updateWarnFromSlider() {
+    const mins = parseFloat(document.getElementById('cfg-warn-slider').value);
+    currentConfig.warn = Math.round(mins * 60);
+    syncWarnUI();
+}
+
+// Input field update functions
+function updateDailyFromInputs() {
+    const h = parseInt(document.getElementById('cfg-daily-h').value) || 0;
+    const m = parseInt(document.getElementById('cfg-daily-m').value) || 0;
+    const s = parseInt(document.getElementById('cfg-daily-s').value) || 0;
+    currentConfig.daily = parseHMS(h, m, s);
+    syncDailyUI();
+}
+
+function updateContFromInputs() {
+    const h = parseInt(document.getElementById('cfg-cont-h').value) || 0;
+    const m = parseInt(document.getElementById('cfg-cont-m').value) || 0;
+    const s = parseInt(document.getElementById('cfg-cont-s').value) || 0;
+    currentConfig.cont = parseHMS(h, m, s);
+    syncContUI();
+}
+
+function updateWeeklyFromInputs() {
+    const h = parseInt(document.getElementById('cfg-weekly-h').value) || 0;
+    const m = parseInt(document.getElementById('cfg-weekly-m').value) || 0;
+    const s = parseInt(document.getElementById('cfg-weekly-s').value) || 0;
+    currentConfig.weekly = parseHMS(h, m, s);
+    syncWeeklyUI();
+}
+
+function updateRestFromInputs() {
+    const m = parseInt(document.getElementById('cfg-rest-m').value) || 0;
+    const s = parseInt(document.getElementById('cfg-rest-s').value) || 0;
+    currentConfig.rest = m * 60 + s;
+    syncRestUI();
+}
+
+function updateWarnFromInputs() {
+    const m = parseInt(document.getElementById('cfg-warn-m').value) || 0;
+    const s = parseInt(document.getElementById('cfg-warn-s').value) || 0;
+    currentConfig.warn = m * 60 + s;
+    syncWarnUI();
+}
+
+// Button increment/decrement
 function increaseDaily() {
-const slider = document.getElementById('cfg-daily-slider');
-slider.value = Math.min(slider.max, parseFloat(slider.value) + 0.5);
-updateDailySec();
+    const h = parseInt(document.getElementById('cfg-daily-h').value);
+    document.getElementById('cfg-daily-h').value = Math.min(999, h + 1);
+    updateDailyFromInputs();
 }
 
 function decreaseDaily() {
-const slider = document.getElementById('cfg-daily-slider');
-slider.value = Math.max(slider.min, parseFloat(slider.value) - 0.5);
-updateDailySec();
+    const h = parseInt(document.getElementById('cfg-daily-h').value);
+    document.getElementById('cfg-daily-h').value = Math.max(0, h - 1);
+    updateDailyFromInputs();
 }
 
 function increaseCont() {
-const slider = document.getElementById('cfg-cont-slider');
-slider.value = Math.min(slider.max, parseFloat(slider.value) + 0.5);
-updateContSec();
+    const h = parseInt(document.getElementById('cfg-cont-h').value);
+    document.getElementById('cfg-cont-h').value = Math.min(999, h + 1);
+    updateContFromInputs();
 }
 
 function decreaseCont() {
-const slider = document.getElementById('cfg-cont-slider');
-slider.value = Math.max(slider.min, parseFloat(slider.value) - 0.5);
-updateContSec();
+    const h = parseInt(document.getElementById('cfg-cont-h').value);
+    document.getElementById('cfg-cont-h').value = Math.max(0, h - 1);
+    updateContFromInputs();
 }
 
 function increaseWeekly() {
-const slider = document.getElementById('cfg-weekly-slider');
-slider.value = Math.min(slider.max, parseFloat(slider.value) + 1);
-updateWeeklySec();
+    const h = parseInt(document.getElementById('cfg-weekly-h').value);
+    document.getElementById('cfg-weekly-h').value = Math.min(999, h + 1);
+    updateWeeklyFromInputs();
 }
 
 function decreaseWeekly() {
-const slider = document.getElementById('cfg-weekly-slider');
-slider.value = Math.max(slider.min, parseFloat(slider.value) - 1);
-updateWeeklySec();
+    const h = parseInt(document.getElementById('cfg-weekly-h').value);
+    document.getElementById('cfg-weekly-h').value = Math.max(0, h - 1);
+    updateWeeklyFromInputs();
 }
 
 function increaseRest() {
-const slider = document.getElementById('cfg-rest-slider');
-slider.value = Math.min(slider.max, parseFloat(slider.value) + 5);
-updateRestSec();
+    const m = parseInt(document.getElementById('cfg-rest-m').value);
+    document.getElementById('cfg-rest-m').value = Math.min(99, m + 1);
+    updateRestFromInputs();
 }
 
 function decreaseRest() {
-const slider = document.getElementById('cfg-rest-slider');
-slider.value = Math.max(slider.min, parseFloat(slider.value) - 5);
-updateRestSec();
+    const m = parseInt(document.getElementById('cfg-rest-m').value);
+    document.getElementById('cfg-rest-m').value = Math.max(0, m - 1);
+    updateRestFromInputs();
 }
 
 function increaseWarn() {
-const slider = document.getElementById('cfg-warn-slider');
-slider.value = Math.min(slider.max, parseFloat(slider.value) + 5);
-updateWarnSec();
+    const m = parseInt(document.getElementById('cfg-warn-m').value);
+    document.getElementById('cfg-warn-m').value = Math.min(99, m + 1);
+    updateWarnFromInputs();
 }
 
 function decreaseWarn() {
-const slider = document.getElementById('cfg-warn-slider');
-slider.value = Math.max(slider.min, parseFloat(slider.value) - 5);
-updateWarnSec();
+    const m = parseInt(document.getElementById('cfg-warn-m').value);
+    document.getElementById('cfg-warn-m').value = Math.max(0, m - 1);
+    updateWarnFromInputs();
+}
+
+async function loadConfig() {
+    try {
+        const res = await fetch('/api/admin/config');
+        const data = await res.json();
+        currentConfig = {
+            daily: data.hours.daily_limit_sec,
+            cont: data.hours.cont_limit_sec,
+            weekly: data.hours.weekly_limit_sec,
+            rest: data.hours.rest_required_sec,
+            warn: data.hours.warn_before_sec
+        };
+
+        // Sync all UI elements
+        syncDailyUI();
+        syncContUI();
+        syncWeeklyUI();
+        syncRestUI();
+        syncWarnUI();
+
+        showAlert('config-alert', 'কনফিগ লোড হয়েছে', 'success');
+    } catch (err) {
+        showAlert('config-alert', 'লোড ব্যর্থ: ' + err.message, 'danger');
+    }
 }
 
 async function saveConfig() {
-try {
-const payload = {
-daily_limit_sec: currentConfig.daily,
-cont_limit_sec: currentConfig.cont,
-weekly_limit_sec: currentConfig.weekly,
-rest_required_sec: currentConfig.rest,
-warn_before_sec: currentConfig.warn
-};
+    try {
+        const payload = {
+            daily_limit_sec: currentConfig.daily,
+            cont_limit_sec: currentConfig.cont,
+            weekly_limit_sec: currentConfig.weekly,
+            rest_required_sec: currentConfig.rest,
+            warn_before_sec: currentConfig.warn
+        };
 
-const res = await fetch('/api/admin/config', {
-method: 'POST',
-headers: {'Content-Type': 'application/json'},
-body: JSON.stringify(payload)
-});
-const data = await res.json();
-showAlert('config-alert', data.message, data.ok ? 'success' : 'danger');
-if (data.ok) {
-setTimeout(loadConfig, 500); // Reload to confirm
-}
-} catch (err) {
-showAlert('config-alert', 'সেভ ব্যর্থ: ' + err.message, 'danger');
-}
+        const res = await fetch('/api/admin/config', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        showAlert('config-alert', data.message, data.ok ? 'success' : 'danger');
+        if (data.ok) {
+            setTimeout(loadConfig, 500); // Reload to confirm
+        }
+    } catch (err) {
+        showAlert('config-alert', 'সেভ ব্যর্থ: ' + err.message, 'danger');
+    }
 }
 
 async function resetConfig() {
-if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
-const res = await fetch('/api/admin/config/reset', { method: 'POST' });
-const data = await res.json();
-showAlert('config-alert', data.message, 'success');
-if (data.ok) {
-setTimeout(loadConfig, 500);
-}
+    if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
+    const res = await fetch('/api/admin/config/reset', { method: 'POST' });
+    const data = await res.json();
+    showAlert('config-alert', data.message, 'success');
+    if (data.ok) {
+        setTimeout(loadConfig, 500);
+    }
 }
 
 // Add config to nav load
 if (section === 'config') loadConfig();
-
 </script>
 </body>
 </html>

@@ -279,4 +279,3 @@ def get_all_config():
     rows = conn.execute("SELECT key, value FROM config").fetchall()
     conn.close()
     return {row["key"]: row["value"] for row in rows}
-
