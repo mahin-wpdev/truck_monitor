@@ -11,7 +11,7 @@ if sys.stdout.encoding != 'utf-8':
     sys.stdout.reconfigure(encoding='utf-8')
 
 sys.path.insert(0, os.path.dirname(__file__))
-from database import init_db, add_driver, get_all_drivers
+from database import init_db, add_driver, get_all_drivers, set_config
 
 
 def hash_pin(pin: str) -> str:
@@ -69,6 +69,14 @@ def setup():
             added += 1
 
     print(f"\n✓ {added} নতুন ড্রাইভার যোগ করা হয়েছে")
+
+    # Set default admin password (change after first login!)
+    import hashlib
+    default_admin_password = "admin123"
+    admin_password_hash = hashlib.sha256(default_admin_password.encode()).hexdigest()
+    set_config('admin_password_hash', admin_password_hash)
+    print(f"\n🔐 Default admin password set to: '{default_admin_password}'")
+    print("   ⚠️  Change this immediately after first login via admin settings!")
 
     # faces ফোল্ডার
     faces_dir = os.path.join(os.path.dirname(__file__), "faces")

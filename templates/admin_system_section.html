@@ -1,0 +1,88 @@
+<!-- System Configuration Section (Hardware + Time Limits) -->
+<section id="system" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>⚙️ সিস্টেম সেটিংস</h2>
+<button class="btn btn-blue btn-sm" onclick="loadSystemConfig()">🔄 রিফ্রেশ</button>
+</div>
+<div id="system-alert" class="alert"></div>
+
+<!-- Hardware Configuration -->
+<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">🔌 হার্ডওয়্যার</h3>
+<div class="mg">
+<div class="mc">
+<div class="ml">Mock Mode</div>
+<div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem">
+<input type="checkbox" id="sys-mock" style="width:18px;height:18px">
+<label for="sys-mock" style="font-size:13px;color:var(--mt)">সিমুলেশন মোড (ডেমো)</label>
+</div>
+<div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+ unchecked = real Arduino ব্যবহার করবেন
+</div>
+</div>
+
+<div class="mc">
+<div class="ml">COM Port</div>
+<select id="sys-port" class="form-control" style="font-size:12px;padding:6px">
+<option value="">-- পোর্ট সিলেক্ট করুন --</option>
+</select>
+<div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+মোড সেট করে কানেক্ট করুন
+</div>
+</div>
+</div>
+
+<div style="margin:1rem 0;padding:1rem;background:var(--s2);border-radius:8px">
+<div id="hw-status-text"><strong>স্ট্যাটাস:</strong> −−</div>
+</div>
+
+<div style="margin-bottom:1.5rem">
+<button class="btn btn-blue btn-sm" onclick="connectHardware()">🔗 কানেক্ট/ডিসকানেক্ট</button>
+<button class="btn btn-blue btn-sm" onclick="refreshPorts()">🔄 পোর্ট রিফ্রেশ</button>
+<button class="btn btn-blue btn-sm" onclick="testLed('green')">🟢 টেস্ট</button>
+</div>
+
+<!-- Time Limits -->
+<h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা</h3>
+<div class="mg">
+<div class="mc">
+<div class="ml">দৈনিক সীমা (ঘণ্টা:মিনিট)</div>
+<input type="text" id="sys-daily" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="8:00" value="8:00">
+</div>
+
+<div class="mc">
+<div class="ml">একটানা সর্বোচ্চ (ঘণ্টা:মিনিট)</div>
+<input type="text" id="sys-cont" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="4:00" value="4:00">
+</div>
+
+<div class="mc">
+<div class="ml">সাপ্তাহিক সীমা (ঘণ্টা)</div>
+<input type="number" id="sys-weekly" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="168" value="48">
+</div>
+</div>
+
+<h3 style="margin:1.5rem 0 1rem;color:var(--am);border-bottom:1px solid var(--br);padding-bottom:.5rem">💤 বিশ্রাম & সতর্কতা</h3>
+<div class="mg">
+<div class="mc">
+<div class="ml">বাধ্যতামূলক বিশ্রাম (মিনিট)</div>
+<input type="number" id="sys-rest" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="1" max="180" value="30">
+<div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+ড্রাইভিংссе 4 ঘন্টা পর索取
+</div>
+</div>
+
+<div class="mc">
+<div class="ml">সতর্কতা (এডভান্স) (মিনিট)</div>
+<input type="number" id="sys-warn" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="120" value="30">
+<div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+সীমার আগে সতর্কতা দেখান
+</div>
+</div>
+</div>
+
+<div class="mt-2" style="padding-top:1.5rem;border-top:1px solid var(--br);margin-top:1.5rem">
+<button class="btn btn-green" onclick="saveSystemConfig()" style="padding:0.75rem 2rem;font-size:1rem">💾 সংরক্ষণ করুন</button>
+<button class="btn btn-red" onclick="resetSystemConfig()">🔄 ডিফল্টে রিসেট</button>
+</div>
+</div>
+</section>

@@ -32,6 +32,7 @@ class Config:
         try:
             db_config = get_all_config()
             self._values = {}
+            # First, set defaults for known keys
             for key, default in self.DEFAULTS.items():
                 if key in db_config:
                     # Convert based on type
@@ -43,6 +44,10 @@ class Config:
                         self._values[key] = db_config[key]
                 else:
                     self._values[key] = default
+            # Then, add any extra keys from DB that aren't in DEFAULTS
+            for key, value in db_config.items():
+                if key not in self.DEFAULTS:
+                    self._values[key] = value
             logger.info(f"[Config] Loaded {len(self._values)} settings from database")
         except Exception as e:
             logger.error(f"[Config] Failed to load config: {e}, using defaults")

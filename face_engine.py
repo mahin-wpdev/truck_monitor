@@ -224,7 +224,8 @@ class FaceEngine:
             img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
             locs = self._fr.face_locations(img_rgb, model="hog")
             return len(locs) > 0, len(locs)
-        except Exception:
+        except Exception as e:
+            logger.error(f"[Face] detect_face_in_b64 failed: {e}")
             return False, 0
 
     @property

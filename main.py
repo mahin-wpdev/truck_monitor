@@ -31,6 +31,75 @@ from face_engine       import FaceEngine
 from hours_engine      import HoursEngine
 from hardware_controller import HardwareController
 from config            import Config
+# # Admin Authentication (simple inline implementation)
+from functools import wraps
+from flask import render_template as flask_render_template, redirect as flask_redirect, url_for as flask_url_for
+
+def admin_required(func):
+    """Decorator to require admin authentication"""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if not session.get('admin_logged_in'):
+            if request.path.startswith('/api/'):
+                return jsonify(ok=False, message='Admin authentication required'), 401
+            return flask_redirect(flask_url_for('admin_login'))
+        return func(*args, **kwargs)
+    return wrapper
+
+def init_admin_auth(app, get_config_func, set_config_func):
+    """Initialize admin authentication routes"""
+    from hashlib import sha256
+
+    ADMIN_LOGGED_IN_KEY = 'admin_logged_in'
+    ADMIN_PASSWORD_HASH_KEY = 'admin_password_hash'
+
+    @app.route('/admin/login', methods=['GET', 'POST'])
+    def admin_login():
+        if request.method == 'GET':
+            if session.get(ADMIN_LOGGED_IN_KEY):
+                return flask_redirect(flask_url_for('admin_dashboard'))
+            return flask_render_template('admin_login.html')
+        data = request.get_json() if request.is_json else request.form
+        password = data.get('password', '')
+        if not password:
+            return jsonify(ok=False, message='Password required'), 400
+        stored_hash = get_config_func(ADMIN_PASSWORD_HASH_KEY)
+        if not stored_hash:
+            logger.warning("[AdminAuth] No admin password set in config")
+            return jsonify(ok=False, message='Admin password not configured'), 403
+        if sha256(password.encode()).hexdigest() == stored_hash:
+            session[ADMIN_LOGGED_IN_KEY] = True
+            logger.info("[AdminAuth] Admin login successful")
+            if request.is_json:
+                return jsonify(ok=True, message='Login successful')
+            return flask_redirect(flask_url_for('admin_dashboard'))
+        else:
+            logger.warning("[AdminAuth] Invalid admin password attempted")
+            if request.is_json:
+                return jsonify(ok=False, message='Invalid password'), 401
+            return flask_render_template('admin_login.html', error='Invalid password'), 401
+
+    @app.route('/admin/logout', methods=['POST'])
+    def admin_logout():
+        session.pop(ADMIN_LOGGED_IN_KEY, None)
+        logger.info("[AdminAuth] Admin logged out")
+        if request.is_json:
+            return jsonify(ok=True, message='Logged out')
+        return flask_redirect(flask_url_for('admin_login'))
+
+    @app.route('/api/admin/setup', methods=['POST'])
+    def admin_setup():
+        data = request.json or {}
+        password = data.get('password', '')
+        if len(password) < 6:
+            return jsonify(ok=False, message='Password must be at least 6 characters'), 400
+        existing_hash = get_config_func(ADMIN_PASSWORD_HASH_KEY)
+        if existing_hash:
+            return jsonify(ok=False, message='Admin password already set. Use /admin/login'), 403
+        password_hash = sha256(password.encode()).hexdigest()
+        set_config_func(ADMIN_PASSWORD_HASH_KEY, password_hash)
+        logger.info("[AdminAuth] Initial admin password created")
+        return jsonify(ok=True, message='Admin password set. You can now login.')  # moved to main.py
 
 # ── Logging ──
 logging.basicConfig(
@@ -58,6 +127,9 @@ event_queues = []   # SSE clients
 event_queues_lock = threading.Lock()  # Protects event_queues list
 app_start_time = time.time()  # For health check uptime
 _session_lock = threading.RLock()  # Thread-safe session operations (reentrant)
+
+# Initialize admin authentication
+init_admin_auth(app, config.get, config.set)
 
 
 def hash_pin(pin): return hashlib.sha256(str(pin).encode()).hexdigest()
@@ -418,12 +490,14 @@ def history():
 # ── Routes: Admin ─────────────────────────────────────────────────
 
 @app.route("/api/admin/drivers")
+@admin_required
 def admin_drivers():
     drivers = get_all_drivers()
     return jsonify(drivers=drivers)
 
 
 @app.route("/api/admin/register_face", methods=["POST"])
+@admin_required
 def register_face():
     """ড্রাইভারের মুখের ছবি নিবন্ধন করুন"""
     data = request.json
@@ -443,6 +517,7 @@ def register_face():
 
 
 @app.route("/api/admin/add_driver", methods=["POST"])
+@admin_required
 def add_driver_admin():
     """নতুন ড্রাইভার যোগ করুন"""
     data = request.json
@@ -472,25 +547,34 @@ def add_driver_admin():
 
 
 @app.route("/api/admin/logs")
+@admin_required
 def admin_logs():
     """সিস্টেম লগ পড়ুন"""
     limit = request.args.get("limit", 100, type=int)
-    conn = get_conn()
-    c = conn.cursor()
-    c.execute("""
-        SELECT l.*, d.name, d.license
-        FROM logs l
-        LEFT JOIN drivers d ON l.driver_id = d.id
-        ORDER BY l.timestamp DESC
-        LIMIT ?
-    """, (limit,))
-    rows = c.fetchall()
-    conn.close()
-    logs = [dict(row) for row in rows]
-    return jsonify(logs=logs)
+    conn = None
+    try:
+        conn = get_conn()
+        c = conn.cursor()
+        c.execute("""
+            SELECT l.*, d.name, d.license
+            FROM logs l
+            LEFT JOIN drivers d ON l.driver_id = d.id
+            ORDER BY l.timestamp DESC
+            LIMIT ?
+        """, (limit,))
+        rows = c.fetchall()
+        logs = [dict(row) for row in rows]
+        return jsonify(logs=logs)
+    except Exception as e:
+        logger.error(f"[Admin] Failed to fetch logs: {e}")
+        return jsonify(logs=[], error=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
 
 
 @app.route("/api/admin/delete_driver/<license_no>", methods=["DELETE"])
+@admin_required
 def delete_driver(license_no):
     """ড্রাইভার ডিলিট করুন"""
     license_no = license_no.upper()
@@ -525,50 +609,58 @@ def delete_driver(license_no):
 
 
 @app.route("/api/admin/stats")
+@admin_required
 def admin_stats():
     """সিস্টেম স্টেটিস্টিক্স"""
-    conn = get_conn()
-    c = conn.cursor()
+    conn = None
+    try:
+        conn = get_conn()
+        c = conn.cursor()
 
-    # Total drivers
-    c.execute("SELECT COUNT(*) as count FROM drivers WHERE active = 1")
-    total_drivers = c.fetchone()["count"]
+        # Total drivers
+        c.execute("SELECT COUNT(*) as count FROM drivers WHERE active = 1")
+        total_drivers = c.fetchone()["count"]
 
-    # Total sessions today
-    today = datetime.now().strftime("%Y-%m-%d")
-    c.execute("SELECT COUNT(*) as count FROM sessions WHERE date = ?", (today,))
-    sessions_today = c.fetchone()["count"]
+        # Total sessions today
+        today = datetime.now().strftime("%Y-%m-%d")
+        c.execute("SELECT COUNT(*) as count FROM sessions WHERE date = ?", (today,))
+        sessions_today = c.fetchone()["count"]
 
-    # Total drive time today (seconds)
-    c.execute("SELECT SUM(total_drive_sec) as total FROM sessions WHERE date = ?", (today,))
-    drive_seconds = c.fetchone()["total"] or 0
-    drive_hours = round(drive_seconds / 3600, 2)
+        # Total drive time today (seconds)
+        c.execute("SELECT SUM(total_drive_sec) as total FROM sessions WHERE date = ?", (today,))
+        drive_seconds = c.fetchone()["total"] or 0
+        drive_hours = round(drive_seconds / 3600, 2)
 
-    conn.close()
+        # Calculate server uptime
+        uptime_seconds = int(time.time() - app_start_time)
+        days, rem = divmod(uptime_seconds, 86400)
+        hours, rem = divmod(rem, 3600)
+        minutes, seconds = divmod(rem, 60)
+        if days > 0:
+            uptime_str = f"{days}d {hours}h {minutes}m"
+        else:
+            uptime_str = f"{hours}:{minutes:02d}:{seconds:02d}"
 
-    # Calculate server uptime
-    uptime_seconds = int(time.time() - app_start_time)
-    days, rem = divmod(uptime_seconds, 86400)
-    hours, rem = divmod(rem, 3600)
-    minutes, seconds = divmod(rem, 60)
-    if days > 0:
-        uptime_str = f"{days}d {hours}h {minutes}m"
-    else:
-        uptime_str = f"{hours}:{minutes:02d}:{seconds:02d}"
-
-    return jsonify({
-        "total_drivers": total_drivers,
-        "sessions_today": sessions_today,
-        "drive_hours_today": drive_hours,
-        "server_uptime": uptime_str,
-        "face_recognition": "active" if not face_engine.is_mock else "mock",
-        "hardware": "mock" if not hw.is_mock else "real"
-    })
+        return jsonify({
+            "total_drivers": total_drivers,
+            "sessions_today": sessions_today,
+            "drive_hours_today": drive_hours,
+            "server_uptime": uptime_str,
+            "face_recognition": "active" if not face_engine.is_mock else "mock",
+            "hardware": "mock" if not hw.is_mock else "real"
+        })
+    except Exception as e:
+        logger.error(f"[Admin] Failed to fetch stats: {e}")
+        return jsonify(error=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
 
 
 # ── Admin Config Endpoints ─────────────────────────────────────────
 
 @app.route("/api/admin/config")
+@admin_required
 def admin_config_get():
     """Get all configuration as JSON"""
     # Return hours limits from config object
@@ -585,6 +677,7 @@ def admin_config_get():
 
 
 @app.route("/api/admin/config", methods=["POST"])
+@admin_required
 def admin_config_set():
     """Update configuration values"""
     data = request.json
@@ -651,6 +744,7 @@ def admin_config_set():
 
 
 @app.route("/api/admin/config/reset", methods=["POST"])
+@admin_required
 def admin_config_reset():
     """Reset configuration to defaults"""
     from database import set_config
@@ -670,6 +764,7 @@ def admin_config_reset():
 
 
 @app.route("/admin")
+@admin_required
 def admin_dashboard():
     """এডমিন ড্যাশবোর্ড"""
     return render_template("admin.html")
@@ -681,6 +776,7 @@ def hw_ports():
 
 
 @app.route("/api/hardware/test", methods=["POST"])
+@admin_required
 def hardware_test():
     """Test Arduino connection and manually trigger LED commands"""
     data = request.json or {}
@@ -786,16 +882,29 @@ def main():
     face_engine.load_known_faces(drivers)
     logger.info(f"[Startup] {len(drivers)} ড্রাইভার লোড | Face: {len(face_engine.loaded_drivers)} নিবন্ধিত")
 
-    # Hardware সংযোগ
-    hw.port = args.port
-    hw.mock = args.mock
+    # Check admin password setup
+    if not config.get('admin_password_hash'):
+        logger.warning("[AdminAuth] No admin password set. Initialize with: POST /api/admin/setup")
+
+    # Hardware configuration - database takes precedence, command-line can override at startup
+    # Set port from command-line if provided, and persist to config
+    if args.port:
+        hw.port = args.port
+        config.set('arduino_port', args.port)
+
+    # If --mock flag is used, force mock mode in config (overrides any saved setting)
+    if args.mock:
+        config.set('hardware_mock', 1)
+
+    # Now apply the configuration to hardware controller
+    hw.mock = config.get_bool('hardware_mock')
     hw.connect()
     logger.info(f"[Startup] HW: {'Mock' if hw.is_mock else args.port} | Face AI: {'Mock' if face_engine.is_mock else 'Active'}")
 
     logger.info("=" * 55)
     logger.info("  ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে")
     logger.info(f"  ব্রাউজারে যান: http://localhost:{args.flask_port}")
-    logger.info(f"  Hardware: {'সিমুলেশন (Mock)' if hw.is_mock else args.port}")
+    logger.info(f"  Hardware: {'সিমুলেশন (Mock)' if hw.is_mock else hw.port}")
     logger.info(f"  Face AI:  {'সিমুলেশন (Mock)' if face_engine.is_mock else 'সক্রিয় (OpenCV)'}")
     logger.info("=" * 55)
 

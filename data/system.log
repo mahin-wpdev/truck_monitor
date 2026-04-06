@@ -233,3 +233,384 @@
 2026-04-05 04:17:39,623 [INFO] [HW Mock] 🔴🔴 লাল FLASH — Error
 2026-04-05 04:17:39,623 [INFO] 127.0.0.1 - - [05/Apr/2026 04:17:39] "POST /api/hardware/test HTTP/1.1" 200 -
 2026-04-05 04:17:43,331 [INFO] 127.0.0.1 - - [05/Apr/2026 04:17:43] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-05 23:51:11,224 [INFO] [Config] Loaded 9 settings from database
+2026-04-05 23:51:12,440 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-05 23:51:19,112 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-05 23:51:20,530 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-05 23:51:21,896 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-05 23:51:21,936 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-05 23:51:21,936 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-05 23:51:21,936 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-05 23:51:21,936 [INFO] =======================================================
+2026-04-05 23:51:21,937 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-05 23:51:21,937 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-05 23:51:21,937 [INFO]   Hardware: সিমুলেশন (Mock)
+2026-04-05 23:51:21,937 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-05 23:51:21,937 [INFO] =======================================================
+2026-04-05 23:51:21,967 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-05 23:51:21,967 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-05 23:51:39,594 [INFO] 127.0.0.1 - - [05/Apr/2026 23:51:39] "GET / HTTP/1.1" 200 -
+2026-04-05 23:51:39,630 [INFO] 127.0.0.1 - - [05/Apr/2026 23:51:39] "GET /api/status HTTP/1.1" 200 -
+2026-04-05 23:51:39,812 [INFO] 127.0.0.1 - - [05/Apr/2026 23:51:39] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-06 00:12:14,626 [INFO] 127.0.0.1 - - [06/Apr/2026 00:12:14] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:28:53,982 [INFO] 127.0.0.1 - - [06/Apr/2026 00:28:53] "GET /admin HTTP/1.1" 200 -
+2026-04-06 00:28:54,012 [INFO] 127.0.0.1 - - [06/Apr/2026 00:28:54] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-06 00:28:54,188 [INFO] 127.0.0.1 - - [06/Apr/2026 00:28:54] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 00:28:56,118 [INFO] 127.0.0.1 - - [06/Apr/2026 00:28:56] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:29:03,739 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-06 00:29:03,739 [INFO] [HW Mock] connect
+2026-04-06 00:29:03,739 [INFO] 127.0.0.1 - - [06/Apr/2026 00:29:03] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:29:10,124 [INFO] [HW Mock] connect
+2026-04-06 00:29:10,126 [INFO] 127.0.0.1 - - [06/Apr/2026 00:29:10] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:29:17,021 [INFO] 127.0.0.1 - - [06/Apr/2026 00:29:17] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:29:28,144 [INFO] 127.0.0.1 - - [06/Apr/2026 00:29:28] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:29:30,598 [INFO] [HW Mock] connect
+2026-04-06 00:29:30,598 [INFO] 127.0.0.1 - - [06/Apr/2026 00:29:30] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:40:12,696 [INFO] [Config] Loaded 9 settings from database
+2026-04-06 00:40:13,666 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 00:40:19,397 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 00:40:20,627 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 00:40:21,855 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 00:40:21,855 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 00:40:21,858 [INFO] [HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু
+2026-04-06 00:40:21,858 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-06 00:40:21,858 [INFO] =======================================================
+2026-04-06 00:40:21,858 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 00:40:21,858 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 00:40:21,858 [INFO]   Hardware: সিমুলেশন (Mock)
+2026-04-06 00:40:21,858 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 00:40:21,858 [INFO] =======================================================
+2026-04-06 00:40:21,858 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 00:40:21,858 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 00:44:28,270 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:28] "GET /admin HTTP/1.1" 200 -
+2026-04-06 00:44:28,310 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:28] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-06 00:44:28,520 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:28] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 00:44:30,467 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:30] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:44:34,039 [INFO] [HW Mock] connect
+2026-04-06 00:44:34,040 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:34] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:44:36,920 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-06 00:44:36,920 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:36] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:44:37,435 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-06 00:44:37,435 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:37] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:44:39,355 [INFO] [HW Mock] 🟢 সবুজ LED — চালানো যাবে
+2026-04-06 00:44:39,356 [INFO] 127.0.0.1 - - [06/Apr/2026 00:44:39] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:17,295 [INFO] [Config] Updated: hardware_mock
+2026-04-06 00:45:19,339 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 00:45:19,339 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:19] "POST /api/admin/config HTTP/1.1" 200 -
+2026-04-06 00:45:20,159 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:20] "GET /api/admin/config HTTP/1.1" 200 -
+2026-04-06 00:45:21,796 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:21] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 00:45:24,509 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:24] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:27,252 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:27] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:28,680 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:28] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:31,030 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:31] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:33,574 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:33] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:34,783 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:34] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:37,562 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:37] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:41,394 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:41] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:44,225 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:44] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 00:45:46,417 [INFO] 127.0.0.1 - - [06/Apr/2026 00:45:46] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:28,713 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:28] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:30,076 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:30] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:31,312 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:31] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:32,014 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:32] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:33,964 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:33] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:38,217 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:38] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:43,919 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:43] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:45,140 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:45] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:01:47,750 [INFO] 127.0.0.1 - - [06/Apr/2026 01:01:47] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 01:19:06,127 [INFO] [Config] Loaded 9 settings from database
+2026-04-06 01:19:07,088 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 01:19:12,992 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 01:19:14,299 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 01:19:15,538 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 01:19:15,538 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 01:19:15,538 [WARNING] [AdminAuth] No admin password set. Initialize with: POST /api/admin/setup
+2026-04-06 01:19:17,584 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 01:19:17,584 [INFO] [Startup] HW: COM6 | Face AI: Active
+2026-04-06 01:19:17,584 [INFO] =======================================================
+2026-04-06 01:19:17,584 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 01:19:17,584 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 01:19:17,584 [INFO]   Hardware: COM6
+2026-04-06 01:19:17,584 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 01:19:17,584 [INFO] =======================================================
+2026-04-06 01:19:17,594 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 01:19:17,594 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 01:20:31,807 [INFO] [Config] Loaded 10 settings from database
+2026-04-06 01:20:32,793 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 01:20:38,888 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 01:20:40,150 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 01:20:41,398 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 01:20:41,439 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 01:20:43,487 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 01:20:43,487 [INFO] [Startup] HW: COM6 | Face AI: Active
+2026-04-06 01:20:43,487 [INFO] =======================================================
+2026-04-06 01:20:43,487 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 01:20:43,487 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 01:20:43,487 [INFO]   Hardware: COM6
+2026-04-06 01:20:43,487 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 01:20:43,487 [INFO] =======================================================
+2026-04-06 01:20:43,496 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 01:20:43,496 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 01:59:17,051 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:17] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 01:59:17,055 [ERROR] Exception on /admin/login [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\admin_auth.py", line 31, in admin_login
+    return render_template('admin_login.html')
+           ^^^^^^^^^^^^^^^
+NameError: name 'render_template' is not defined
+2026-04-06 01:59:17,118 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:17] "[35m[1mGET /admin/login HTTP/1.1[0m" 500 -
+2026-04-06 01:59:18,313 [ERROR] Exception on /admin/login [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\admin_auth.py", line 31, in admin_login
+    return render_template('admin_login.html')
+           ^^^^^^^^^^^^^^^
+NameError: name 'render_template' is not defined
+2026-04-06 01:59:18,315 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:18] "[35m[1mGET /admin/login HTTP/1.1[0m" 500 -
+2026-04-06 01:59:18,618 [ERROR] Exception on /admin/login [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\admin_auth.py", line 31, in admin_login
+    return render_template('admin_login.html')
+           ^^^^^^^^^^^^^^^
+NameError: name 'render_template' is not defined
+2026-04-06 01:59:18,619 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:18] "[35m[1mGET /admin/login HTTP/1.1[0m" 500 -
+2026-04-06 01:59:18,824 [ERROR] Exception on /admin/login [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\admin_auth.py", line 31, in admin_login
+    return render_template('admin_login.html')
+           ^^^^^^^^^^^^^^^
+NameError: name 'render_template' is not defined
+2026-04-06 01:59:18,825 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:18] "[35m[1mGET /admin/login HTTP/1.1[0m" 500 -
+2026-04-06 01:59:22,005 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:22] "[33mGET /admin/ HTTP/1.1[0m" 404 -
+2026-04-06 01:59:24,918 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:24] "GET / HTTP/1.1" 200 -
+2026-04-06 01:59:25,195 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:25] "GET /api/status HTTP/1.1" 200 -
+2026-04-06 01:59:43,450 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:43] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 01:59:43,493 [ERROR] Exception on /admin/login [GET]
+Traceback (most recent call last):
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\AppData\Local\Programs\Python\Python311\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\mahin\truck_monitor\admin_auth.py", line 31, in admin_login
+    return render_template('admin_login.html')
+           ^^^^^^^^^^^^^^^
+NameError: name 'render_template' is not defined
+2026-04-06 01:59:43,493 [INFO] 127.0.0.1 - - [06/Apr/2026 01:59:43] "[35m[1mGET /admin/login HTTP/1.1[0m" 500 -
+2026-04-06 02:01:55,124 [INFO] [Config] Loaded 10 settings from database
+2026-04-06 02:01:56,125 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 02:02:02,031 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 02:02:03,282 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 02:02:04,544 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 02:02:04,568 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 02:02:06,613 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 02:02:06,613 [INFO] [Startup] HW: COM6 | Face AI: Active
+2026-04-06 02:02:06,613 [INFO] =======================================================
+2026-04-06 02:02:06,613 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 02:02:06,613 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 02:02:06,613 [INFO]   Hardware: COM6
+2026-04-06 02:02:06,613 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 02:02:06,613 [INFO] =======================================================
+2026-04-06 02:02:06,622 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 02:02:06,622 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 02:02:32,234 [INFO] 127.0.0.1 - - [06/Apr/2026 02:02:32] "GET /admin/login HTTP/1.1" 200 -
+2026-04-06 02:02:45,055 [INFO] [AdminAuth] Admin login successful
+2026-04-06 02:02:45,057 [INFO] 127.0.0.1 - - [06/Apr/2026 02:02:45] "POST /admin/login HTTP/1.1" 200 -
+2026-04-06 02:02:57,047 [INFO] 127.0.0.1 - - [06/Apr/2026 02:02:57] "GET /admin HTTP/1.1" 200 -
+2026-04-06 02:03:14,137 [INFO] 127.0.0.1 - - [06/Apr/2026 02:03:14] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 02:03:25,738 [INFO] 127.0.0.1 - - [06/Apr/2026 02:03:25] "[31m[1mGET /api/admin/stats HTTP/1.1[0m" 401 -
+2026-04-06 02:03:33,887 [INFO] 127.0.0.1 - - [06/Apr/2026 02:03:33] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 02:05:12,797 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:12] "[33mGET /admin/ HTTP/1.1[0m" 404 -
+2026-04-06 02:05:16,044 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:16] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 02:05:16,088 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:16] "GET /admin/login HTTP/1.1" 200 -
+2026-04-06 02:05:24,048 [INFO] [AdminAuth] Admin login successful
+2026-04-06 02:05:24,048 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:24] "[32mPOST /admin/login HTTP/1.1[0m" 302 -
+2026-04-06 02:05:24,052 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:24] "GET /admin HTTP/1.1" 200 -
+2026-04-06 02:05:24,305 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:24] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-06 02:05:24,416 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:24] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 02:05:31,787 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:31] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 02:05:32,534 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:32] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:33,605 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:33] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:39,840 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM4': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:05:39,840 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:39] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:42,593 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM4': OSError(22, 'The semaphore timeout period has expired.', None, 121)
+2026-04-06 02:05:43,629 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:05:43,629 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:05:43,629 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:43] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:45,260 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:45,261 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:45] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:46,590 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:46,592 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:46] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:47,169 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:47,169 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:47] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:47,683 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:47,683 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:47] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:47,715 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM4': OSError(22, 'The semaphore timeout period has expired.', None, 121)
+2026-04-06 02:05:47,716 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:47] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:50,544 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:05:50,544 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:50] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:53,503 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:05:53,503 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:53] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:55,954 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:55] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 02:05:57,185 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:57,187 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:57] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:05:58,386 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:05:58,386 [INFO] 127.0.0.1 - - [06/Apr/2026 02:05:58] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:06:07,432 [ERROR] [HW] সংযোগ ব্যর্থ: could not open port 'COM6': PermissionError(13, 'Access is denied.', None, 5)
+2026-04-06 02:06:07,432 [INFO] 127.0.0.1 - - [06/Apr/2026 02:06:07] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:06:09,343 [WARNING] [HW] Send attempted while not connected
+2026-04-06 02:06:09,343 [INFO] 127.0.0.1 - - [06/Apr/2026 02:06:09] "POST /api/hardware/test HTTP/1.1" 200 -
+2026-04-06 02:13:06,848 [INFO] [Config] Loaded 10 settings from database
+2026-04-06 02:13:08,029 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 02:13:14,646 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 02:13:16,116 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 02:13:17,528 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 02:13:17,528 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 02:13:19,575 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 02:13:19,575 [INFO] [Startup] HW: COM6 | Face AI: Active
+2026-04-06 02:13:19,575 [INFO] =======================================================
+2026-04-06 02:13:19,575 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 02:13:19,575 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 02:13:19,575 [INFO]   Hardware: COM6
+2026-04-06 02:13:19,575 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 02:13:19,575 [INFO] =======================================================
+2026-04-06 02:13:19,586 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 02:13:19,586 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 02:18:52,950 [INFO] [Config] Loaded 10 settings from database
+2026-04-06 02:18:53,922 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 02:18:59,877 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 02:19:01,141 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 02:19:02,410 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 02:19:02,450 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 02:19:04,495 [INFO] [HW] সংযুক্ত: COM6 @ 9600 baud
+2026-04-06 02:19:04,495 [INFO] [Startup] HW: COM6 | Face AI: Active
+2026-04-06 02:19:04,495 [INFO] =======================================================
+2026-04-06 02:19:04,495 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 02:19:04,495 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 02:19:04,495 [INFO]   Hardware: COM6
+2026-04-06 02:19:04,496 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 02:19:04,496 [INFO] =======================================================
+2026-04-06 02:19:04,507 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-06 02:19:04,507 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 02:19:07,123 [INFO] 127.0.0.1 - - [06/Apr/2026 02:19:07] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 02:21:03,822 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:03] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 02:21:03,829 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:03] "GET /admin/login HTTP/1.1" 200 -
+2026-04-06 02:21:11,152 [INFO] [AdminAuth] Admin login successful
+2026-04-06 02:21:11,152 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:11] "[32mPOST /admin/login HTTP/1.1[0m" 302 -
+2026-04-06 02:21:11,467 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:11] "GET /admin HTTP/1.1" 200 -
+2026-04-06 02:21:11,808 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:11] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-06 02:21:11,822 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:11] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 02:21:12,053 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:12] "GET /api/admin/drivers HTTP/1.1" 200 -
+2026-04-06 02:21:20,137 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:20] "GET /api/admin/stats HTTP/1.1" 200 -
+2026-04-06 02:21:23,041 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:23] "GET /api/admin/logs?limit=50 HTTP/1.1" 200 -
+2026-04-06 02:21:28,544 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:28] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 02:21:33,138 [INFO] 127.0.0.1 - - [06/Apr/2026 02:21:33] "GET /api/hardware/ports HTTP/1.1" 200 -
+2026-04-06 20:04:34,112 [INFO] [Config] Loaded 10 settings from database
+2026-04-06 20:04:35,226 [INFO] [DB] ডেটাবেজ প্রস্তুত: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-06 20:04:41,433 [INFO] [Face] লোড: রকিব হোসেন (DL-1234-DHK)
+2026-04-06 20:04:42,713 [INFO] [Face] লোড: সালাম মিয়া (DL-5678-CTG)
+2026-04-06 20:04:43,984 [INFO] [Face] লোড: করিম উদ্দিন (DL-9012-RJH)
+2026-04-06 20:04:44,028 [INFO] [Startup] 4 ড্রাইভার লোড | Face: 3 নিবন্ধিত
+2026-04-06 20:04:44,050 [ERROR] [HW] Arduino খুঁজে পাওয়া যায়নি। Manually specify the port using --port argument or in admin settings. Available ports: ['COM4', 'COM7', 'COM3']
+2026-04-06 20:04:44,050 [ERROR] [HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Connection failed.
+2026-04-06 20:04:44,050 [INFO] [Startup] HW: None | Face AI: Active
+2026-04-06 20:04:44,050 [INFO] =======================================================
+2026-04-06 20:04:44,050 [INFO]   ট্রাক ড্রাইভার মনিটরিং সিস্টেম চালু হয়েছে
+2026-04-06 20:04:44,050 [INFO]   ব্রাউজারে যান: http://localhost:5000
+2026-04-06 20:04:44,050 [INFO]   Hardware: None
+2026-04-06 20:04:44,050 [INFO]   Face AI:  সক্রিয় (OpenCV)
+2026-04-06 20:04:44,050 [INFO] =======================================================
+2026-04-06 20:04:44,061 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.103:5000
+2026-04-06 20:04:44,061 [INFO] [33mPress CTRL+C to quit[0m
+2026-04-06 20:05:08,625 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:08] "GET / HTTP/1.1" 200 -
+2026-04-06 20:05:08,681 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:08] "GET /api/status HTTP/1.1" 200 -
+2026-04-06 20:05:08,829 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:08] "[33mGET /favicon.ico HTTP/1.1[0m" 404 -
+2026-04-06 20:05:24,334 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:24] "GET / HTTP/1.1" 200 -
+2026-04-06 20:05:24,580 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:24] "GET /api/status HTTP/1.1" 200 -
+2026-04-06 20:05:27,392 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:27] "GET / HTTP/1.1" 200 -
+2026-04-06 20:05:27,765 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:27] "GET /api/status HTTP/1.1" 200 -
+2026-04-06 20:05:32,184 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:32] "[32mGET /admin HTTP/1.1[0m" 302 -
+2026-04-06 20:05:32,559 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:32] "GET /admin/login HTTP/1.1" 200 -
+2026-04-06 20:05:41,273 [WARNING] [AdminAuth] Invalid admin password attempted
+2026-04-06 20:05:41,273 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:41] "[31m[1mPOST /admin/login HTTP/1.1[0m" 401 -
+2026-04-06 20:05:45,373 [INFO] [AdminAuth] Admin login successful
+2026-04-06 20:05:45,414 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:45] "[32mPOST /admin/login HTTP/1.1[0m" 302 -
+2026-04-06 20:05:45,714 [INFO] 127.0.0.1 - - [06/Apr/2026 20:05:45] "GET /admin HTTP/1.1" 200 -

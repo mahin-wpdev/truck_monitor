@@ -66,13 +66,33 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 .log-type.INFO{color:var(--ac)}
 .log-type.WARNING{color:var(--am)}
 .log-type.ERROR{color:var(--rd)}
+
+/* Toast animations */
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">🚛 ট্রাক ড্রাইভার মনিটর <span>｜ এডমিন প্যানেল</span></div>
+<div style="display:flex;gap:.5rem">
 <a href="/" class="btn btn-blue btn-sm">← ফিরে যান</a>
+<button id="btn-logout" class="btn btn-red btn-sm">🚪 লগআউট</button>
+</div>
 </header>
+
+<!-- Toast notifications -->
+<div id="toast-container" style="position:fixed;top:1rem;right:1rem;z-index:9999;max-width:350px"></div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:9998;align-items:center;justify-content:center">
+  <div style="background:var(--s1);padding:2rem;border-radius:12px;text-align:center;border:1px solid var(--br)">
+    <div style="font-size:2rem;margin-bottom:1rem">⏳</div>
+    <div style="color:var(--tx)">লোড হচ্ছে...</div>
+  </div>
+</div>
 
 <div class="container">
 <aside class="sidebar">
@@ -92,7 +112,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <a href="#config" class="nav-item" data-section="config">
 <span class="nav-icon">⚙️</span>সেটিংস
 </a>
-	<a href="#arduino" class="nav-item" data-section="arduino"><span class="nav-icon">🔌</span>Arduino টেস্ট</a>
+	<a href="#system" class="nav-item" data-section="system"><span class="nav-icon">⚙️</span>সিস্টেম সেটিংস</a>
 </nav>
 </aside>
 
@@ -194,13 +214,94 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 </div>
 </section>
 
-  <!-- Arduino Hardware Test Section -->
-  <section id="arduino" class="content-section" style="display:none">
+  <!-- System Configuration Section (Hardware + Time Limits) -->
+  <section id="system" class="content-section" style="display:none">
   <div class="card">
-    <h2>🔌 Arduino হার্ডওয়্যার টেস্ট</h2>
-    <p style="color:var(--mt);font-size:12px;margin-bottom:1rem">
-      COM পোর্ট সিলেক্ট করে Arduino এর সাথে কানেক্ট করুন এবং LED টেস্ট করুন
-    </p>
+  <div class="flex flex-between mb-2">
+  <h2>⚙️ সিস্টেম সেটিংস</h2>
+  <button class="btn btn-blue btn-sm" onclick="loadSystemConfig()">🔄 রিফ্রেশ</button>
+  </div>
+  <div id="system-alert" class="alert"></div>
+
+  <!-- Hardware Configuration -->
+  <h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">🔌 হার্ডওয়্যার</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">Mock Mode</div>
+  <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem">
+  <input type="checkbox" id="sys-mock" style="width:18px;height:18px">
+  <label for="sys-mock" style="font-size:13px;color:var(--mt)">সিমুলেশন মোড (ডেমো)</label>
+  </div>
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+   unchecked = real Arduino ব্যবহার করবেন
+  </div>
+  </div>
+
+  <div class="mc">
+  <div class="ml">COM Port</div>
+  <select id="sys-port" class="form-control" style="font-size:12px;padding:6px">
+  <option value="">-- পোর্ট সিলেস্ট করুন --</option>
+  </select>
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+   মোড সেট করে কানেক্ট করুন
+  </div>
+  </div>
+  </div>
+
+  <div style="margin:1rem 0;padding:1rem;background:var(--s2);border-radius:8px">
+  <div id="hw-status-text"><strong>স্ট্যাটাস:</strong> −−</div>
+  </div>
+
+  <div style="margin-bottom:1.5rem">
+  <button class="btn btn-blue btn-sm" onclick="connectHardware()">🔗 কানেক্ট/ডিসকানেক্ট</button>
+  <button class="btn btn-blue btn-sm" onclick="refreshPorts()">🔄 পোর্ট রিফ্রেশ</button>
+  <button class="btn btn-blue btn-sm" onclick="sendHwCmd('set_login_success')">🟢 LED টেস্ট</button>
+  </div>
+
+  <!-- Time Limits -->
+  <h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">দৈনিক সীমা (ঘণ্টা:মিনিট)</div>
+  <input type="text" id="sys-daily" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="8:00" value="8:00">
+  </div>
+
+  <div class="mc">
+  <div class="ml">একটানা সর্বোচ্চ (ঘণ্টা:মিনিট)</div>
+  <input type="text" id="sys-cont" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="4:00" value="4:00">
+  </div>
+
+  <div class="mc">
+  <div class="ml">সাপ্তাহিক সীমা (ঘণ্টা)</div>
+  <input type="number" id="sys-weekly" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="168" value="48">
+  </div>
+  </div>
+
+  <h3 style="margin:1.5rem 0 1rem;color:var(--am);border-bottom:1px solid var(--br);padding-bottom:.5rem">💬相关知识</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">বাধ্যতামূলক বিশ্রাম (মিনিট)</div>
+  <input type="number" id="sys-rest" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="1" max="180" value="30">
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+  4 ঘন্টা ড্রাইভিং পর প্রয়োজন
+  </div>
+  </div>
+
+  <div class="mc">
+  <div class="ml">সতর্কতা (এডভান্স) (মিনিট)</div>
+  <input type="number" id="sys-warn" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="120" value="30">
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+  সীমার আগে সতর্কতা দেখান
+  </div>
+  </div>
+  </div>
+
+  <div class="mt-2" style="padding-top:1.5rem;border-top:1px solid var(--br);margin-top:1.5rem">
+  <button class="btn btn-green" onclick="saveSystemConfig()" style="padding:0.75rem 2rem;font-size:1rem">💾 সংরক্ষণ করুন</button>
+  <button class="btn btn-red" onclick="resetSystemConfig()">🔄 ডিফল্টে রিসেট</button>
+  </div>
+  </div>
+  </section>
 
     <div class="flex" style="gap:0.5rem;align-items:flex-end;margin-bottom:1rem">
       <div style="flex:1">
@@ -397,6 +498,40 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 const API_BASE = '/api';
 let currentDriverLicense = null;
 
+// Toast notification
+function showToast(message, type = 'info', duration = 4000) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    const colors = { info: 'var(--ac)', success: 'var(--gn)', warning: 'var(--am)', danger: 'var(--rd)' };
+    toast.style.cssText = `padding:1rem;margin-bottom:.5rem;background:var(--s1);border:1px solid ${colors[type]||colors.info};border-radius:8px;color:var(--tx);box-shadow:0 4px 12px rgba(0,0,0,.3);animation:slideIn .3s ease-out`;
+    toast.innerHTML = `<div style="display:flex;align-items:center;gap:.5rem"><span style="color:${colors[type]};font-size:1.2rem">${type==='success'?'✓':type==='danger'?'✗':type==='warning'?'⚠':'ℹ'}</span><span>${message}</span></div>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity='0';toast.style.transform='translateX(100%)';setTimeout(()=>toast.remove(),300); }, duration);
+}
+
+// Loading overlay
+function showLoading(show = true) {
+    document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+}
+
+// API helper with loading and error handling
+async function apiFetch(url, options = {}) {
+    showLoading(true);
+    try {
+        const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.message || 'API request failed');
+        }
+        return data;
+    } finally {
+        showLoading(false);
+    }
+}
+
 // Navigation
 document.querySelectorAll('.nav-item').forEach(item => {
 item.addEventListener('click', (e) => {
@@ -415,34 +550,48 @@ if (section === 'logs') loadLogs();
 
 // Drivers
 async function refreshDrivers() {
-const res = await fetch('/api/admin/drivers');
-const data = await res.json();
-const tbody = document.getElementById('drivers-table');
-if (!data.drivers || data.drivers.length === 0) {
-tbody.innerHTML = '<tr><td colspan="6">কোনো ড্রাইভার নেই</td></tr>';
-return;
-}
-tbody.innerHTML = data.drivers.map(d => `
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/drivers');
+        const data = await res.json();
+        const tbody = document.getElementById('drivers-table');
+        if (!data.drivers || data.drivers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">কোনো ড্রাইভার নেই</td></tr>';
+            return;
+        }
+        tbody.innerHTML = data.drivers.map(d => `
 <tr>
-<td><code style="color:var(--ac)">${d.license}</code></td>
+<td><code style="color:var(--ac);font-family:Courier New">${d.license}</code></td>
 <td>${d.name}</td>
 <td>${d.vehicle}</td>
 <td>${d.face_file ? '<span class="badge green">✅ আছে</span>' : '<span class="badge yellow">❌ নেই</span>'}</td>
 <td>${d.active ? '<span class="badge green">সক্রিয়</span>' : '<span class="badge red">নিষ্ক্রিয়</span>'}</td>
 <td>
-<button class="btn btn-blue btn-sm" onclick="openFaceModal('${d.license}', '${d.name}')">📷 মুখ যোগ</button>
+<button class="btn btn-blue btn-sm" onclick="openFaceModal('${d.license}','${d.name}')">📷 মুখ যোগ</button>
 <button class="btn btn-red btn-sm" onclick="deleteDriver('${d.license}')">🗑️ ডিলিট</button>
 </td>
 </tr>
 `).join('');
+    } catch (err) {
+        showToast('ড্রাইভার তালিকা লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
 }
 
 async function deleteDriver(license) {
-if (!confirm(`নিশ্চিত: ${license} ড্রাইভার ডিলিট করবেন?`)) return;
-const res = await fetch(`/api/admin/delete_driver/${license}`, { method: 'DELETE' });
-const data = await res.json();
-alert(data.message);
-if (data.ok) refreshDrivers();
+    if (!confirm(`নিশ্চিত: ${license} ড্রাইভার ডিলিট করবেন?`)) return;
+    showLoading(true);
+    try {
+        const res = await fetch(`/api/admin/delete_driver/${license}`, { method: 'DELETE' });
+        const data = await res.json();
+        showToast(data.message, data.ok ? 'success' : 'danger');
+        if (data.ok) refreshDrivers();
+    } catch (err) {
+        showToast('ডিলিট ব্যর্থ হয়েছে: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
 }
 
 // Face Registration
@@ -549,33 +698,48 @@ el.className = `alert show ${type === 'success' ? 'alert-success' : 'alert-dange
 
 // Stats
 async function loadStats() {
-const res = await fetch('/api/admin/stats');
-const data = await res.json();
-document.getElementById('stat-total-drivers').textContent = data.total_drivers;
-document.getElementById('stat-sessions-today').textContent = data.sessions_today;
-document.getElementById('stat-drive-hours').textContent = data.drive_hours_today;
-document.getElementById('stat-face').textContent = data.face_recognition === 'active' ? '✅ সক্রিয়' : '⚪ Mock';
-document.getElementById('stat-face').className = 'stat-value ' + (data.face_recognition === 'active' ? 'green' : '');
-document.getElementById('stat-hardware').textContent = data.hardware === 'real' ? '⚡ Real' : '🔵 Mock';
-document.getElementById('stat-hardware').className = 'stat-value ' + (data.hardware === 'real' ? 'green' : '');
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/stats');
+        const data = await res.json();
+        document.getElementById('stat-total-drivers').textContent = data.total_drivers;
+        document.getElementById('stat-sessions-today').textContent = data.sessions_today;
+        document.getElementById('stat-drive-hours').textContent = data.drive_hours_today;
+        document.getElementById('stat-face').textContent = data.face_recognition === 'active' ? '✅ সক্রিয়' : '⚪ Mock';
+        document.getElementById('stat-face').className = 'stat-value ' + (data.face_recognition === 'active' ? 'green' : '');
+        document.getElementById('stat-hardware').textContent = data.hardware === 'real' ? '⚡ Real' : '🔵 Mock';
+        document.getElementById('stat-hardware').className = 'stat-value ' + (data.hardware === 'real' ? 'green' : '');
+        document.getElementById('stat-uptime').textContent = data.server_uptime;
+    } catch (err) {
+        showToast('স্ট্যাটিস্টিক লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
 }
 
 // Logs
 async function loadLogs() {
-const res = await fetch('/api/admin/logs?limit=50');
-const data = await res.json();
-const container = document.getElementById('logs-list');
-if (!data.logs || data.logs.length === 0) {
-container.innerHTML = 'কোনো লোগ নেই';
-return;
-}
-container.innerHTML = data.logs.map(l => `
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/logs?limit=50');
+        const data = await res.json();
+        const container = document.getElementById('logs-list');
+        if (!data.logs || data.logs.length === 0) {
+            container.innerHTML = 'কোনো লোগ নেই';
+            return;
+        }
+        container.innerHTML = data.logs.map(l => `
 <div class="log-entry">
 <div class="log-time">${new Date(l.timestamp).toLocaleString('bn-BD')}</div>
 <div class="log-type ${l.type}">${l.type}</div>
 <div>${l.message} ${l.license ? `(${l.license})` : ''}</div>
 </div>
 `).join('');
+    } catch (err) {
+        showToast('লোগ লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
 }
 
 // Form: Add Driver
@@ -610,257 +774,85 @@ loadStats();
 let currentConfig = {};
 
 // Convert seconds to H:M:S string for display
-function formatHMS(seconds) {
+
+// ── Simplified System Configuration ──
+let sysPorts = [];
+let sysCurrentPort = null;
+let sysIsMock = true;
+
+// Helper: Parse "8:00" or "8:00:00" format to seconds
+function parseTimeToSeconds(str) {
+    if (!str) return 0;
+    const parts = str.split(':').map(Number);
+    if (parts.length === 2) {
+        return (parts[0] * 3600) + (parts[1] * 60);
+    } else if (parts.length === 3) {
+        return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+    }
+    return 0;
+}
+
+// Helper: Format seconds to "H:MM" string
+function formatSecondsToTime(seconds) {
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
-    const s = seconds % 60;
-    return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${h}:${m.toString().padStart(2, '0')}`;
 }
 
-// Parse H:M:S to seconds
-function parseHMS(h, m, s) {
-    return parseInt(h) * 3600 + parseInt(m) * 60 + parseInt(s);
-}
-
-// Update slider and inputs from currentConfig value
-function syncDailyUI() {
-    const totalSec = currentConfig.daily;
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-
-    document.getElementById('cfg-daily-slider').value = totalSec / 3600;
-    document.getElementById('cfg-daily-h').value = h;
-    document.getElementById('cfg-daily-m').value = m;
-    document.getElementById('cfg-daily-s').value = s;
-    document.getElementById('cfg-daily-val').textContent = formatHMS(totalSec);
-    document.getElementById('cfg-daily').textContent = formatHMS(totalSec);
-}
-
-function syncContUI() {
-    const totalSec = currentConfig.cont;
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-
-    document.getElementById('cfg-cont-slider').value = totalSec / 3600;
-    document.getElementById('cfg-cont-h').value = h;
-    document.getElementById('cfg-cont-m').value = m;
-    document.getElementById('cfg-cont-s').value = s;
-    document.getElementById('cfg-cont-val').textContent = formatHMS(totalSec);
-    document.getElementById('cfg-cont').textContent = formatHMS(totalSec);
-}
-
-function syncWeeklyUI() {
-    const totalSec = currentConfig.weekly;
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-
-    document.getElementById('cfg-weekly-slider').value = totalSec / 3600;
-    document.getElementById('cfg-weekly-h').value = h;
-    document.getElementById('cfg-weekly-m').value = m;
-    document.getElementById('cfg-weekly-s').value = s;
-    document.getElementById('cfg-weekly-val').textContent = formatHMS(totalSec);
-    document.getElementById('cfg-weekly').textContent = formatHMS(totalSec);
-}
-
-function syncRestUI() {
-    const totalSec = currentConfig.rest;
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-
-    document.getElementById('cfg-rest-slider').value = totalSec / 60;
-    document.getElementById('cfg-rest-m').value = m;
-    document.getElementById('cfg-rest-s').value = s;
-    document.getElementById('cfg-rest-val').textContent = formatHMS(totalSec);
-    document.getElementById('cfg-rest').textContent = formatHMS(totalSec);
-}
-
-function syncWarnUI() {
-    const totalSec = currentConfig.warn;
-    const m = Math.floor(totalSec / 60);
-    const s = totalSec % 60;
-
-    document.getElementById('cfg-warn-slider').value = totalSec / 60;
-    document.getElementById('cfg-warn-m').value = m;
-    document.getElementById('cfg-warn-s').value = s;
-    document.getElementById('cfg-warn-val').textContent = formatHMS(totalSec);
-    document.getElementById('cfg-warn').textContent = formatHMS(totalSec);
-}
-
-// Slider update functions (call when slider moves)
-function updateDailyFromSlider() {
-    const hrs = parseFloat(document.getElementById('cfg-daily-slider').value);
-    currentConfig.daily = Math.round(hrs * 3600);
-    syncDailyUI();
-}
-
-function updateContFromSlider() {
-    const hrs = parseFloat(document.getElementById('cfg-cont-slider').value);
-    currentConfig.cont = Math.round(hrs * 3600);
-    syncContUI();
-}
-
-function updateWeeklyFromSlider() {
-    const hrs = parseFloat(document.getElementById('cfg-weekly-slider').value);
-    currentConfig.weekly = Math.round(hrs * 3600);
-    syncWeeklyUI();
-}
-
-function updateRestFromSlider() {
-    const mins = parseFloat(document.getElementById('cfg-rest-slider').value);
-    currentConfig.rest = Math.round(mins * 60);
-    syncRestUI();
-}
-
-function updateWarnFromSlider() {
-    const mins = parseFloat(document.getElementById('cfg-warn-slider').value);
-    currentConfig.warn = Math.round(mins * 60);
-    syncWarnUI();
-
-        // Set hardware config UI
-        document.getElementById('cfg-mock').checked = currentConfig.mock;
-        document.getElementById('cfg-port').value = currentConfig.port || '';
-}
-
-// Input field update functions
-function updateDailyFromInputs() {
-    const h = parseInt(document.getElementById('cfg-daily-h').value) || 0;
-    const m = parseInt(document.getElementById('cfg-daily-m').value) || 0;
-    const s = parseInt(document.getElementById('cfg-daily-s').value) || 0;
-    currentConfig.daily = parseHMS(h, m, s);
-    syncDailyUI();
-}
-
-function updateContFromInputs() {
-    const h = parseInt(document.getElementById('cfg-cont-h').value) || 0;
-    const m = parseInt(document.getElementById('cfg-cont-m').value) || 0;
-    const s = parseInt(document.getElementById('cfg-cont-s').value) || 0;
-    currentConfig.cont = parseHMS(h, m, s);
-    syncContUI();
-}
-
-function updateWeeklyFromInputs() {
-    const h = parseInt(document.getElementById('cfg-weekly-h').value) || 0;
-    const m = parseInt(document.getElementById('cfg-weekly-m').value) || 0;
-    const s = parseInt(document.getElementById('cfg-weekly-s').value) || 0;
-    currentConfig.weekly = parseHMS(h, m, s);
-    syncWeeklyUI();
-}
-
-function updateRestFromInputs() {
-    const m = parseInt(document.getElementById('cfg-rest-m').value) || 0;
-    const s = parseInt(document.getElementById('cfg-rest-s').value) || 0;
-    currentConfig.rest = m * 60 + s;
-    syncRestUI();
-}
-
-function updateWarnFromInputs() {
-    const m = parseInt(document.getElementById('cfg-warn-m').value) || 0;
-    const s = parseInt(document.getElementById('cfg-warn-s').value) || 0;
-    currentConfig.warn = m * 60 + s;
-    syncWarnUI();
-}
-
-// Button increment/decrement
-function increaseDaily() {
-    const h = parseInt(document.getElementById('cfg-daily-h').value);
-    document.getElementById('cfg-daily-h').value = Math.min(999, h + 1);
-    updateDailyFromInputs();
-}
-
-function decreaseDaily() {
-    const h = parseInt(document.getElementById('cfg-daily-h').value);
-    document.getElementById('cfg-daily-h').value = Math.max(0, h - 1);
-    updateDailyFromInputs();
-}
-
-function increaseCont() {
-    const h = parseInt(document.getElementById('cfg-cont-h').value);
-    document.getElementById('cfg-cont-h').value = Math.min(999, h + 1);
-    updateContFromInputs();
-}
-
-function decreaseCont() {
-    const h = parseInt(document.getElementById('cfg-cont-h').value);
-    document.getElementById('cfg-cont-h').value = Math.max(0, h - 1);
-    updateContFromInputs();
-}
-
-function increaseWeekly() {
-    const h = parseInt(document.getElementById('cfg-weekly-h').value);
-    document.getElementById('cfg-weekly-h').value = Math.min(999, h + 1);
-    updateWeeklyFromInputs();
-}
-
-function decreaseWeekly() {
-    const h = parseInt(document.getElementById('cfg-weekly-h').value);
-    document.getElementById('cfg-weekly-h').value = Math.max(0, h - 1);
-    updateWeeklyFromInputs();
-}
-
-function increaseRest() {
-    const m = parseInt(document.getElementById('cfg-rest-m').value);
-    document.getElementById('cfg-rest-m').value = Math.min(99, m + 1);
-    updateRestFromInputs();
-}
-
-function decreaseRest() {
-    const m = parseInt(document.getElementById('cfg-rest-m').value);
-    document.getElementById('cfg-rest-m').value = Math.max(0, m - 1);
-    updateRestFromInputs();
-}
-
-function increaseWarn() {
-    const m = parseInt(document.getElementById('cfg-warn-m').value);
-    document.getElementById('cfg-warn-m').value = Math.min(99, m + 1);
-    updateWarnFromInputs();
-}
-
-function decreaseWarn() {
-    const m = parseInt(document.getElementById('cfg-warn-m').value);
-    document.getElementById('cfg-warn-m').value = Math.max(0, m - 1);
-    updateWarnFromInputs();
-}
-
-async function loadConfig() {
+// Load system config into UI
+async function loadSystemConfig() {
+    showLoading(true);
     try {
         const res = await fetch('/api/admin/config');
         const data = await res.json();
-        currentConfig = {
-            daily: data.hours.daily_limit_sec,
-            cont: data.hours.cont_limit_sec,
-            weekly: data.hours.weekly_limit_sec,
-            rest: data.hours.rest_required_sec,
-            warn: data.hours.warn_before_sec,
-            mock: data.other.hardware_mock,
-            port: data.other.arduino_port
-        };
 
-        // Sync all UI elements
-        syncDailyUI();
-        syncContUI();
-        syncWeeklyUI();
-        syncRestUI();
-        syncWarnUI();
+        // Set time inputs
+        document.getElementById('sys-daily').value = formatSecondsToTime(data.hours.daily_limit_sec);
+        document.getElementById('sys-cont').value = formatSecondsToTime(data.hours.cont_limit_sec);
+        document.getElementById('sys-weekly').value = Math.round(data.hours.weekly_limit_sec / 3600);
+        document.getElementById('sys-rest').value = Math.round(data.hours.rest_required_sec / 60);
+        document.getElementById('sys-warn').value = Math.round(data.hours.warn_before_sec / 60);
 
-        showAlert('config-alert', 'কনফিগ লোড হয়েছে', 'success');
+        // Set hardware controls
+        document.getElementById('sys-mock').checked = data.other.hardware_mock;
+        document.getElementById('sys-port').value = data.other.arduino_port || '';
+
+        // Update hardware status
+        sysIsMock = data.other.hardware_mock;
+        sysCurrentPort = data.other.arduino_port;
+        updateHwStatus();
+
+        showToast('কনফিগ লোড হয়েছে', 'success');
     } catch (err) {
-        showAlert('config-alert', 'লোড ব্যর্থ: ' + err.message, 'danger');
+        showToast('লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
     }
 }
 
-async function saveConfig() {
+// Save system config from UI
+async function saveSystemConfig() {
+    showLoading(true);
     try {
+        const dailySec = parseTimeToSeconds(document.getElementById('sys-daily').value);
+        const contSec = parseTimeToSeconds(document.getElementById('sys-cont').value);
+        const weeklyHours = parseInt(document.getElementById('sys-weekly').value) || 0;
+        const restMin = parseInt(document.getElementById('sys-rest').value) || 0;
+        const warnMin = parseInt(document.getElementById('sys-warn').value) || 0;
+
+        if (dailySec <= 0 || contSec <= 0 || weeklyHours <= 0 || restMin <= 0) {
+            showToast('সব ফিল্ডumes daroor hai', 'danger');
+            return;
+        }
+
         const payload = {
-            daily_limit_sec: currentConfig.daily,
-            cont_limit_sec: currentConfig.cont,
-            weekly_limit_sec: currentConfig.weekly,
-            rest_required_sec: currentConfig.rest,
-            warn_before_sec: currentConfig.warn,
-            hardware_mock: currentConfig.mock,
-            arduino_port: currentConfig.port
+            daily_limit_sec: dailySec,
+            cont_limit_sec: contSec,
+            weekly_limit_sec: weeklyHours * 3600,
+            rest_required_sec: restMin * 60,
+            warn_before_sec: warnMin * 60,
+            hardware_mock: document.getElementById('sys-mock').checked ? 1 : 0,
+            arduino_port: document.getElementById('sys-port').value
         };
 
         const res = await fetch('/api/admin/config', {
@@ -869,40 +861,79 @@ async function saveConfig() {
             body: JSON.stringify(payload)
         });
         const data = await res.json();
-        showAlert('config-alert', data.message, data.ok ? 'success' : 'danger');
+        showToast(data.message, data.ok ? 'success' : 'danger');
+    } catch (err) {
+        showToast('সেভ ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Reset system config to defaults
+async function resetSystemConfig() {
+    if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/config/reset', { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message, 'success');
         if (data.ok) {
-            setTimeout(loadConfig, 500); // Reload to confirm
+            setTimeout(loadSystemConfig, 500);
         }
     } catch (err) {
-        showAlert('config-alert', 'সেভ ব্যর্থ: ' + err.message, 'danger');
+        showToast('রিসেট ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
     }
 }
 
-async function resetConfig() {
-    if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
-    const res = await fetch('/api/admin/config/reset', { method: 'POST' });
-    const data = await res.json();
-    showAlert('config-alert', data.message, 'success');
-    if (data.ok) {
-        setTimeout(loadConfig, 500);
+// Connect/Disconnect hardware
+async function connectHardware() {
+    const port = document.getElementById('sys-port').value;
+    if (sysIsMock) {
+        showToast('Mock mode: hardware connect needed', 'warning');
+        return;
+    }
+    if (!port) {
+        showToast('COM port select karo', 'danger');
+        return;
+    }
+
+    showLoading(true);
+    try {
+        const res = await fetch('/api/hardware/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ command: 'connect', port: port })
+        });
+        const data = await res.json();
+        if (data.success) {
+            sysCurrentPort = data.current_port;
+            sysIsMock = data.is_mock;
+            showToast(data.message, 'success');
+            updateHwStatus();
+        } else {
+            showToast(data.message, 'danger');
+        }
+    } catch (err) {
+        showToast('Connection error: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
     }
 }
 
-// Arduino Hardware Test Functions
-let hwPorts = [];
-let hwCurrentPort = null;
-let hwIsMock = true;
-
+// Refresh available ports
 async function refreshPorts() {
+    showLoading(true);
     try {
         const res = await fetch('/api/hardware/ports');
         const data = await res.json();
-        hwPorts = data.ports;
-        hwCurrentPort = data.current;
-        hwIsMock = data.mock;
+        sysPorts = data.ports;
+        sysCurrentPort = data.current;
+        sysIsMock = data.mock;
 
-        const select = document.getElementById('hw-port-select');
-        select.innerHTML = '<option value="">-- প্রস্তুত পোর্ট --</option>';
+        const select = document.getElementById('sys-port');
+        select.innerHTML = '<option value="">-- Select Port --</option>';
         data.ports.forEach(p => {
             const opt = document.createElement('option');
             opt.value = p.device;
@@ -913,39 +944,34 @@ async function refreshPorts() {
 
         updateHwStatus();
     } catch (err) {
-        showAlertHw('পোর্ট লিস্ট লোড ব্যর্থ: ' + err.message);
+        showToast('Failed to load ports: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
     }
 }
 
-async function connectArduino() {
-    const port = document.getElementById('hw-port-select').value;
-    if (!port) {
-        showAlertHw('প্রথমে COM পোর্ট সিলেক্ট করুন', 'danger');
+// Update hardware status display
+function updateHwStatus() {
+    const txt = document.getElementById('hw-status-text');
+    if (sysIsMock) {
+        txt.innerHTML = '<strong>স্ট্যাটাস:</strong> 🔵 Mock Mode (সিমুলেশন)';
+        txt.style.color = 'var(--am)';
+    } else if (sysCurrentPort) {
+        txt.innerHTML = `<strong>স্ট্যাটাস:</strong> ⚡ Real Hardware — ${sysCurrentPort}`;
+        txt.style.color = 'var(--gn)';
+    } else {
+        txt.innerHTML = '<strong>স্ট্যাটাস:</strong> −− Not Connected';
+        txt.style.color = 'var(--mt)';
+    }
+}
+
+// Send hardware command (for LED test)
+async function sendHwCmd(command) {
+    if (sysIsMock) {
+        showToast(`Mock mode: ${command} would be sent`, 'info');
         return;
     }
-
-    try {
-        const res = await fetch('/api/hardware/test', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ command: 'connect', port: port })
-        });
-        const data = await res.json();
-
-        if (data.success) {
-            hwCurrentPort = data.current_port;
-            hwIsMock = data.is_mock;
-            showAlertHw(data.message, 'success');
-            updateHwStatus();
-        } else {
-            showAlertHw(data.message, 'danger');
-        }
-    } catch (err) {
-        showAlertHw('Connection error: ' + err.message, 'danger');
-    }
-}
-
-async function sendHwCmd(command) {
+    showLoading(true);
     try {
         const res = await fetch('/api/hardware/test', {
             method: 'POST',
@@ -953,32 +979,20 @@ async function sendHwCmd(command) {
             body: JSON.stringify({ command: command })
         });
         const data = await res.json();
-
         if (data.success) {
-            showAlertHw(`${command} → ${data.message}`, 'success');
+            showToast(`${command} → ${data.message}`, 'success');
         } else {
-            showAlertHw(data.message, 'danger');
+            showToast(data.message, 'danger');
         }
     } catch (err) {
-        showAlertHw('Command failed: ' + err.message, 'danger');
+        showToast('Command failed: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
     }
 }
 
-function updateHwStatus() {
-    const txt = document.getElementById('hw-status-text');
-    if (hwIsMock) {
-        txt.textContent = `🔵 Mock Mode (সিমুলেশন)`;
-        txt.style.color = 'var(--am)';
-    } else if (hwCurrentPort) {
-        txt.textContent = `⚡ Real Hardware — ${hwCurrentPort}`;
-        txt.style.color = 'var(--gn)';
-    } else {
-        txt.textContent = '— কানেক্টেড না —';
-        txt.style.color = 'var(--mt)';
-    }
-}
 
-function showAlertHw(msg, type = 'info') {
+// (msg, type = 'info') {
     const el = document.getElementById('hw-alert');
     el.textContent = msg;
     el.className = 'alert show ' + (type === 'success' ? 'alert-success' : 'alert-danger');
@@ -994,6 +1008,19 @@ document.querySelectorAll('.nav-item').forEach(item => {
     });
 });
 
+// Initialize - load data for currently visible section
+document.addEventListener('DOMContentLoaded', function() {
+    const activeNav = document.querySelector('.nav-item.active');
+    if (activeNav) {
+        const section = activeNav.dataset.section;
+        if (section === 'drivers') refreshDrivers();
+        if (section === 'stats') loadStats();
+        if (section === 'logs') loadLogs();
+        if (section === 'arduino') refreshPorts();
+        if (section === 'config') loadConfig();
+    }
+});
+
 
 // Hardware config change listeners
 document.getElementById('cfg-mock').addEventListener('change', function() {
@@ -1001,6 +1028,22 @@ document.getElementById('cfg-mock').addEventListener('change', function() {
 });
 document.getElementById('cfg-port').addEventListener('input', function() {
     currentConfig.port = this.value;
+});
+
+// Logout handler
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    if (confirm('লগআউট করতে চান?')) {
+        try {
+            const res = await fetch('/admin/logout', { method: 'POST' });
+            if (res.ok) {
+                window.location.href = '/admin/login';
+            } else {
+                alert('লগআউট ব্যর্থ হয়েছে');
+            }
+        } catch (err) {
+            alert('লগআউট ব্যর্থ হয়েছে: ' + err.message);
+        }
+    }
 });
 
 </script>

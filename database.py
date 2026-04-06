@@ -107,13 +107,21 @@ def init_db():
 # ── Driver Operations ──────────────────────────────────────────────
 
 def get_driver_by_license(license_no):
-    conn = get_conn()
-    row = conn.execute(
-        "SELECT * FROM drivers WHERE license = ? AND active = 1",
-        (license_no.upper(),)
-    ).fetchone()
-    conn.close()
-    return dict(row) if row else None
+    conn = None
+    try:
+        conn = get_conn()
+        row = conn.execute(
+            "SELECT * FROM drivers WHERE license = ? AND active = 1",
+            (license_no.upper(),)
+        ).fetchone()
+        return dict(row) if row else None
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_driver_by_license failed: {e}")
+        return None
+    finally:
+        if conn:
+            conn.close()
 
 
 def add_driver(license_no, name, pin_hash, vehicle, face_file=None):
@@ -132,22 +140,38 @@ def add_driver(license_no, name, pin_hash, vehicle, face_file=None):
 
 
 def update_driver_face(license_no, face_file):
-    conn = get_conn()
-    conn.execute(
-        "UPDATE drivers SET face_file = ? WHERE license = ?",
-        (face_file, license_no.upper())
-    )
-    conn.commit()
-    conn.close()
+    conn = None
+    try:
+        conn = get_conn()
+        conn.execute(
+            "UPDATE drivers SET face_file = ? WHERE license = ?",
+            (face_file, license_no.upper())
+        )
+        conn.commit()
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] update_driver_face failed: {e}")
+        raise
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_all_drivers():
-    conn = get_conn()
-    rows = conn.execute(
-        "SELECT id, license, name, vehicle, face_file, created_at FROM drivers WHERE active = 1"
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute(
+            "SELECT id, license, name, vehicle, face_file, created_at FROM drivers WHERE active = 1"
+        ).fetchall()
+        return [dict(r) for r in rows]
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_all_drivers failed: {e}")
+        return []
+    finally:
+        if conn:
+            conn.close()
 
 
 # ── Session Operations ─────────────────────────────────────────────
@@ -167,123 +191,209 @@ def create_session(driver_id, weekly_sec=0):
 
 
 def update_session(session_id, total_drive_sec, total_rest_sec, status="active"):
-    conn = get_conn()
-    conn.execute(
-        """UPDATE sessions
-           SET total_drive_sec=?, total_rest_sec=?, status=?,
-               ended_at=CASE WHEN ? != 'active' THEN CURRENT_TIMESTAMP ELSE ended_at END
-           WHERE id=?""",
-        (total_drive_sec, total_rest_sec, status, status, session_id)
-    )
-    conn.commit()
-    conn.close()
+    conn = None
+    try:
+        conn = get_conn()
+        conn.execute(
+            """UPDATE sessions
+               SET total_drive_sec=?, total_rest_sec=?, status=?,
+                   ended_at=CASE WHEN ? != 'active' THEN CURRENT_TIMESTAMP ELSE ended_at END
+               WHERE id=?""",
+            (total_drive_sec, total_rest_sec, status, status, session_id)
+        )
+        conn.commit()
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] update_session failed: {e}")
+        raise
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_today_drive_sec(driver_id):
     """আজকের মোট ড্রাইভিং সেকেন্ড"""
-    conn = get_conn()
-    today = datetime.now().strftime("%Y-%m-%d")
-    row = conn.execute(
-        "SELECT SUM(total_drive_sec) as total FROM sessions WHERE driver_id=? AND date=?",
-        (driver_id, today)
-    ).fetchone()
-    conn.close()
-    return row["total"] or 0
+    conn = None
+    try:
+        conn = get_conn()
+        today = datetime.now().strftime("%Y-%m-%d")
+        row = conn.execute(
+            "SELECT SUM(total_drive_sec) as total FROM sessions WHERE driver_id=? AND date=?",
+            (driver_id, today)
+        ).fetchone()
+        return row["total"] or 0
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_today_drive_sec failed: {e}")
+        return 0
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_weekly_drive_sec(driver_id):
     """এই সপ্তাহের মোট ড্রাইভিং সেকেন্ড (শেষ ৭ দিন)"""
-    conn = get_conn()
-    row = conn.execute(
-        """SELECT SUM(total_drive_sec) as total FROM sessions
-           WHERE driver_id=? AND date >= date('now', '-6 days')""",
-        (driver_id,)
-    ).fetchone()
-    conn.close()
-    return row["total"] or 0
+    conn = None
+    try:
+        conn = get_conn()
+        row = conn.execute(
+            """SELECT SUM(total_drive_sec) as total FROM sessions
+               WHERE driver_id=? AND date >= date('now', '-6 days')""",
+            (driver_id,)
+        ).fetchone()
+        return row["total"] or 0
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_weekly_drive_sec failed: {e}")
+        return 0
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_sessions_history(driver_id, limit=10):
-    conn = get_conn()
-    rows = conn.execute(
-        """SELECT s.*, d.name, d.license FROM sessions s
-           JOIN drivers d ON s.driver_id = d.id
-           WHERE s.driver_id = ? ORDER BY s.started_at DESC LIMIT ?""",
-        (driver_id, limit)
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute(
+            """SELECT s.*, d.name, d.license FROM sessions s
+               JOIN drivers d ON s.driver_id = d.id
+               WHERE s.driver_id = ? ORDER BY s.started_at DESC LIMIT ?""",
+            (driver_id, limit)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_sessions_history failed: {e}")
+        return []
+    finally:
+        if conn:
+            conn.close()
 
 
 # ── Log Operations ─────────────────────────────────────────────────
 
 def add_log(session_id, driver_id, log_type, message):
-    conn = get_conn()
-    conn.execute(
-        "INSERT INTO logs (session_id, driver_id, type, message) VALUES (?,?,?,?)",
-        (session_id, driver_id, log_type, message)
-    )
-    conn.commit()
-    conn.close()
+    conn = None
+    try:
+        conn = get_conn()
+        conn.execute(
+            "INSERT INTO logs (session_id, driver_id, type, message) VALUES (?,?,?,?)",
+            (session_id, driver_id, log_type, message)
+        )
+        conn.commit()
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] add_log failed: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_session_logs(session_id, limit=50):
-    conn = get_conn()
-    rows = conn.execute(
-        "SELECT * FROM logs WHERE session_id=? ORDER BY timestamp DESC LIMIT ?",
-        (session_id, limit)
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute(
+            "SELECT * FROM logs WHERE session_id=? ORDER BY timestamp DESC LIMIT ?",
+            (session_id, limit)
+        ).fetchall()
+        return [dict(r) for r in rows]
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_session_logs failed: {e}")
+        return []
+    finally:
+        if conn:
+            conn.close()
 
 
 def add_login_attempt(license_no, success, fail_reason=None):
-    conn = get_conn()
-    conn.execute(
-        "INSERT INTO login_attempts (license, success, fail_reason) VALUES (?,?,?)",
-        (license_no, 1 if success else 0, fail_reason)
-    )
-    conn.commit()
-    conn.close()
+    conn = None
+    try:
+        conn = get_conn()
+        conn.execute(
+            "INSERT INTO login_attempts (license, success, fail_reason) VALUES (?,?,?)",
+            (license_no, 1 if success else 0, fail_reason)
+        )
+        conn.commit()
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] add_login_attempt failed: {e}")
+    finally:
+        if conn:
+            conn.close()
 
 
 def count_recent_fails(license_no, minutes=5):
     """শেষ N মিনিটে কতবার ব্যর্থ হয়েছে"""
-    conn = get_conn()
-    row = conn.execute(
-        """SELECT COUNT(*) as cnt FROM login_attempts
-           WHERE license=? AND success=0
-           AND timestamp >= datetime('now', ? || ' minutes')""",
-        (license_no, f"-{minutes}")
-    ).fetchone()
-    conn.close()
-    return row["cnt"] or 0
+    conn = None
+    try:
+        conn = get_conn()
+        row = conn.execute(
+            """SELECT COUNT(*) as cnt FROM login_attempts
+               WHERE license=? AND success=0
+               AND timestamp >= datetime('now', ? || ' minutes')""",
+            (license_no, f"-{minutes}")
+        ).fetchone()
+        return row["cnt"] or 0
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] count_recent_fails failed: {e}")
+        return 0
+    finally:
+        if conn:
+            conn.close()
 
 
 # ── Configuration Management ─────────────────────────────────────────
 
 def get_config(key, default=None):
     """Get a configuration value (returns as string, convert as needed)"""
-    conn = get_conn()
-    row = conn.execute("SELECT value FROM config WHERE key = ?", (key,)).fetchone()
-    conn.close()
-    return row["value"] if row else default
+    conn = None
+    try:
+        conn = get_conn()
+        row = conn.execute("SELECT value FROM config WHERE key = ?", (key,)).fetchone()
+        return row["value"] if row else default
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_config failed: {e}")
+        return default
+    finally:
+        if conn:
+            conn.close()
 
 
 def set_config(key, value):
     """Set a configuration value"""
-    conn = get_conn()
-    conn.execute(
-        "INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)",
-        (key, str(value))
-    )
-    conn.commit()
-    conn.close()
+    conn = None
+    try:
+        conn = get_conn()
+        conn.execute(
+            "INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)",
+            (key, str(value))
+        )
+        conn.commit()
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] set_config failed: {e}")
+        raise
+    finally:
+        if conn:
+            conn.close()
 
 
 def get_all_config():
     """Get all configuration as dict"""
-    conn = get_conn()
-    rows = conn.execute("SELECT key, value FROM config").fetchall()
-    conn.close()
-    return {row["key"]: row["value"] for row in rows}
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute("SELECT key, value FROM config").fetchall()
+        return {row["key"]: row["value"] for row in rows}
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"[DB] get_all_config failed: {e}")
+        return {}
+    finally:
+        if conn:
+            conn.close()

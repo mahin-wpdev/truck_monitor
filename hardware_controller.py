@@ -42,8 +42,13 @@ class HardwareController:
                 logger.info(f"[HW] Arduino পাওয়া গেছে: {p.device} ({p.description})")
                 return p.device
         if ports:
-            logger.warning(f"[HW] Arduino খুঁজে পাওয়া যায়নি। প্রথম পোর্ট ব্যবহার: {ports[0].device}")
-            return ports[0].device
+            logger.error(
+                "[HW] Arduino খুঁজে পাওয়া যায়নি। "
+                "Manually specify the port using --port argument or in admin settings. "
+                f"Available ports: {[p.device for p in ports]}"
+            )
+            return None
+        logger.warning("[HW] কোনো সিরিয়াল পোর্ট পাওয়া যায়নি")
         return None
 
     def connect(self):
