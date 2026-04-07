@@ -248,14 +248,16 @@ class HoursEngine:
                 break
 
     def _start_thread(self, target):
-        # Signal any existing thread to stop (under lock)
+        # Stop existing thread if any (atomic check-and-signal)
+        old_thread = None
         with self._lock:
             if self._thread and self._thread.is_alive():
                 self._running = False
-        # Wait for it to finish
-        if self._thread and self._thread.is_alive():
-            self._thread.join(timeout=5)
-            if self._thread.is_alive():
+                old_thread = self._thread
+        # Wait for it to finish (outside lock to avoid deadlock)
+        if old_thread and old_thread.is_alive():
+            old_thread.join(timeout=5)
+            if old_thread.is_alive():
                 logger.warning("[Hours] Previous thread did not terminate cleanly")
         # Start new thread (protected by lock)
         with self._lock:

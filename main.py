@@ -6,6 +6,7 @@ Flask সার্ভার — সব মডিউল একত্রিত
 import os
 import sys
 import hashlib
+import binascii
 import json
 import queue
 import time
@@ -26,7 +27,7 @@ from database      import (init_db, get_driver_by_license, add_login_attempt,
                             get_today_drive_sec, get_weekly_drive_sec,
                             get_session_logs, add_log, get_all_drivers,
                             update_driver_face, get_sessions_history, get_conn,
-                            add_driver)
+                            add_driver, DB_PATH)
 from face_engine       import FaceEngine
 from hours_engine      import HoursEngine
 from hardware_controller import HardwareController
@@ -46,9 +47,39 @@ def admin_required(func):
         return func(*args, **kwargs)
     return wrapper
 
+# ── Password Hashing (PBKDF2-HMAC for security) ─────────────────────────────
+
+def _hash_password(password: str, salt: bytes = None, iterations: int = 100000) -> str:
+    """Hash password using PBKDF2-HMAC(SHA256). Returns format: pbkdf2_sha256$iterations$salt_hex$hash_hex"""
+    if salt is None:
+        salt = os.urandom(16)
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, iterations)
+    return f"pbkdf2_sha256${iterations}${binascii.hexlify(salt).decode()}${binascii.hexlify(pwd_hash).decode()}"
+
+def _verify_password(stored_hash: str, password: str) -> bool:
+    """Verify password against stored hash. Supports old SHA256 hex format for backward compatibility."""
+    if not stored_hash:
+        return False
+    # Legacy: plain SHA256 hex string (no $ separator)
+    if '$' not in stored_hash:
+        # Old style: SHA256 hex
+        return hashlib.sha256(password.encode('utf-8')).hexdigest() == stored_hash
+    # New PBKDF2 format
+    parts = stored_hash.split('$')
+    if len(parts) != 4 or parts[0] != 'pbkdf2_sha256':
+        return False
+    try:
+        iterations = int(parts[1])
+        salt = binascii.unhexlify(parts[2])
+        stored_pwd_hash = binascii.unhexlify(parts[3])
+    except (ValueError, binascii.Error) as e:
+        logger.error(f"[Auth] Invalid stored password hash format: {e}")
+        return False
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, iterations)
+    return pwd_hash == stored_pwd_hash
+
 def init_admin_auth(app, get_config_func, set_config_func):
     """Initialize admin authentication routes"""
-    from hashlib import sha256
 
     ADMIN_LOGGED_IN_KEY = 'admin_logged_in'
     ADMIN_PASSWORD_HASH_KEY = 'admin_password_hash'
@@ -67,7 +98,12 @@ def init_admin_auth(app, get_config_func, set_config_func):
         if not stored_hash:
             logger.warning("[AdminAuth] No admin password set in config")
             return jsonify(ok=False, message='Admin password not configured'), 403
-        if sha256(password.encode()).hexdigest() == stored_hash:
+        if _verify_password(stored_hash, password):
+            # Upgrade hash if it was old SHA256
+            if '$' not in stored_hash:
+                new_hash = _hash_password(password)
+                set_config_func(ADMIN_PASSWORD_HASH_KEY, new_hash)
+                logger.info("[AdminAuth] Password hash upgraded to PBKDF2")
             session[ADMIN_LOGGED_IN_KEY] = True
             logger.info("[AdminAuth] Admin login successful")
             if request.is_json:
@@ -96,7 +132,7 @@ def init_admin_auth(app, get_config_func, set_config_func):
         existing_hash = get_config_func(ADMIN_PASSWORD_HASH_KEY)
         if existing_hash:
             return jsonify(ok=False, message='Admin password already set. Use /admin/login'), 403
-        password_hash = sha256(password.encode()).hexdigest()
+        password_hash = _hash_password(password)
         set_config_func(ADMIN_PASSWORD_HASH_KEY, password_hash)
         logger.info("[AdminAuth] Initial admin password created")
         return jsonify(ok=True, message='Admin password set. You can now login.')  # moved to main.py
@@ -163,8 +199,9 @@ def on_hours_event(event_type, data):
     elif event_type == "rest_started":
         hw.set_warning(flash=True)
     elif event_type == "rest_complete":
-        hw.set_driving() if snap.get("state") == "idle" else None
-        hw.set_off()
+        # After rest completes, set driving LED if state is idle (ready to drive)
+        # Otherwise turn off LEDs (e.g., if day ended or blocked)
+        hw.set_driving() if snap.get("state") == "idle" else hw.set_off()
     elif event_type == "day_ended":
         hw.set_off()
     elif event_type == "limit_reached":
@@ -254,6 +291,12 @@ def verify_face():
     driver = get_driver_by_license(license_no)
     if not driver:
         return jsonify(ok=False, message="ড্রাইভার পাওয়া যায়নি")
+
+    # Rate limiting: too many recent failures (any step)?
+    fails = count_recent_fails(license_no, minutes=5)
+    if fails >= 5:
+        hw.set_error()
+        return jsonify(ok=False, message="অনেক ব্যর্থ চেষ্টা। ৫ মিনিট অপেক্ষা করুন।")
 
     matched, confidence, message = face_engine.verify_from_b64(license_no, image_b64)
 
@@ -663,10 +706,8 @@ def admin_stats():
 @admin_required
 def admin_config_get():
     """Get all configuration as JSON"""
-    # Return hours limits from config object
+    # Return hours limits from config object (includes warn_weekly_hours)
     hours_cfg = config.get_hours_config()
-    # Also include the warning hours separately for UI
-    hours_cfg['warn_weekly_hours'] = config.get_int('warn_weekly_hours')
     # Add other configs
     other_cfg = {
         "face_tolerance": config.get_float('face_tolerance'),
@@ -768,6 +809,382 @@ def admin_config_reset():
 def admin_dashboard():
     """এডমিন ড্যাশবোর্ড"""
     return render_template("admin.html")
+
+
+# ========================================
+# New Admin API Routes (Rebuild)
+# ========================================
+
+@app.route("/api/admin/sessions/active")
+@admin_required
+def admin_active_sessions():
+    """Get all active driver sessions"""
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute("""
+            SELECT s.*, d.name, d.license
+            FROM sessions s
+            JOIN drivers d ON s.driver_id = d.id
+            WHERE s.status = 'active'
+            ORDER BY s.started_at DESC
+        """).fetchall()
+        sessions = [dict(r) for r in rows]
+        return jsonify(ok=True, sessions=sessions)
+    except Exception as e:
+        logger.error(f"[Admin] Failed to fetch active sessions: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route("/api/admin/session/<int:session_id>/force-logout", methods=["POST"])
+@admin_required
+def admin_force_logout(session_id):
+    """Force end a driver session"""
+    conn = None
+    try:
+        conn = get_conn()
+        # Get session info for logging
+        row = conn.execute("SELECT driver_id FROM sessions WHERE id = ? AND status = 'active'", (session_id,)).fetchone()
+        if not row:
+            return jsonify(ok=False, message="Session not found or already ended"), 404
+
+        driver_id = row['driver_id']
+        now = datetime.now().isoformat()
+
+        # End the session
+        conn.execute(
+            "UPDATE sessions SET status = 'completed', ended_at = ? WHERE id = ?",
+            (now, session_id)
+        )
+        conn.commit()
+
+        # Log it
+        add_log(session_id, driver_id, "info", "Session force-ended by admin")
+
+        logger.info(f"[Admin] Force logout session {session_id}")
+        return jsonify(ok=True, message="Session ended")
+    except Exception as e:
+        logger.error(f"[Admin] Force logout failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route("/api/admin/export/drivers")
+@admin_required
+def export_drivers_csv():
+    """Export drivers list as CSV"""
+    import csv
+    from io import StringIO
+
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute("""
+            SELECT license, name, vehicle, face_file, active, created_at
+            FROM drivers
+            ORDER BY name
+        """).fetchall()
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['License', 'Name', 'Vehicle', 'Has Face', 'Active', 'Created At'])
+        for r in rows:
+            writer.writerow([
+                r['license'],
+                r['name'],
+                r['vehicle'],
+                'Yes' if r['face_file'] else 'No',
+                'Active' if r['active'] else 'Inactive',
+                r['created_at']
+            ])
+
+        output.seek(0)
+        from flask import Response
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': 'attachment;filename=drivers.csv'}
+        )
+    except Exception as e:
+        logger.error(f"[Admin] Export drivers failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route("/api/admin/export/logs")
+@admin_required
+def export_logs_csv():
+    """Export system logs as CSV"""
+    import csv
+    from io import StringIO
+
+    limit = request.args.get('limit', 1000, type=int)
+    conn = None
+    try:
+        conn = get_conn()
+        rows = conn.execute("""
+            SELECT l.timestamp, l.type, l.message, d.name, d.license
+            FROM logs l
+            LEFT JOIN drivers d ON l.driver_id = d.id
+            ORDER BY l.timestamp DESC
+            LIMIT ?
+        """, (limit,)).fetchall()
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['Timestamp', 'Type', 'Message', 'Driver Name', 'License'])
+        for r in rows:
+            writer.writerow([
+                r['timestamp'],
+                r['type'],
+                r['message'],
+                r['name'] or '',
+                r['license'] or ''
+            ])
+
+        output.seek(0)
+        from flask import Response
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': f'attachment;filename=logs_{datetime.now().strftime("%Y%m%d")}.csv'}
+        )
+    except Exception as e:
+        logger.error(f"[Admin] Export logs failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@app.route("/api/admin/backup")
+@admin_required
+def backup_database():
+    """Download database backup"""
+    import shutil
+    from io import BytesIO
+
+    try:
+        db_path = DB_PATH
+        if not os.path.exists(db_path):
+            return jsonify(ok=False, message="Database file not found"), 404
+
+        # Create in-memory copy
+        buffer = BytesIO()
+        with open(db_path, 'rb') as f:
+            buffer.write(f.read())
+        buffer.seek(0)
+
+        filename = f"truck_monitor_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.db"
+        from flask import Response
+        return Response(
+            buffer.getvalue(),
+            mimetype='application/octet-stream',
+            headers={'Content-Disposition': f'attachment;filename={filename}'}
+        )
+    except Exception as e:
+        logger.error(f"[Admin] Backup failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+
+
+@app.route("/api/admin/restore", methods=["POST"])
+@admin_required
+def restore_database():
+    """Restore database from backup file"""
+    if 'backup' not in request.files:
+        return jsonify(ok=False, message="No file provided"), 400
+
+    file = request.files['backup']
+    if file.filename == '':
+        return jsonify(ok=False, message="No file selected"), 400
+
+    try:
+        # Create backup of current DB first
+        backup_path = f"{DB_PATH}.backup_before_restore"
+        if os.path.exists(DB_PATH):
+            shutil.copy2(DB_PATH, backup_path)
+
+        # Save uploaded file as new database
+        file.save(DB_PATH)
+
+        # Verify by trying to connect
+        conn = sqlite3.connect(DB_PATH)
+        conn.close()
+
+        # Remove the backup after successful restore
+        if os.path.exists(backup_path):
+            os.remove(backup_path)
+
+        logger.info("[Admin] Database restored successfully")
+        return jsonify(ok=True, message="ডাটাবেজ সফলভাবে রিস্টোর হয়েছে")
+    except Exception as e:
+        logger.error(f"[Admin] Restore failed: {e}")
+        # Try to restore from backup if something went wrong
+        if os.path.exists(backup_path):
+            try:
+                shutil.copy2(backup_path, DB_PATH)
+                os.remove(backup_path)
+            except:
+                pass
+        return jsonify(ok=False, message=f"রিস্টোর ব্যর্থ: {str(e)}"), 500
+
+
+@app.route("/api/admin/database/info")
+@admin_required
+def database_info():
+    """Get database statistics"""
+    try:
+        size = os.path.getsize(DB_PATH) if os.path.exists(DB_PATH) else 0
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT COUNT(*) FROM drivers")
+        drivers_count = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM sessions")
+        sessions_count = cursor.fetchone()[0]
+
+        cursor.execute("SELECT COUNT(*) FROM logs")
+        logs_count = cursor.fetchone()[0]
+
+        conn.close()
+
+        return jsonify(ok=True, info={
+            'path': DB_PATH,
+            'size': f"{size / 1024:.1f} KB" if size < 1024*1024 else f"{size / (1024*1024):.1f} MB",
+            'drivers_count': drivers_count,
+            'sessions_count': sessions_count,
+            'logs_count': logs_count
+        })
+    except Exception as e:
+        logger.error(f"[Admin] Database info failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+
+
+@app.route("/api/admin/database/vacuum", methods=["POST"])
+@admin_required
+def vacuum_database():
+    """Optimize database file"""
+    try:
+        conn = get_conn()
+        conn.execute("VACUUM")
+        conn.close()
+        logger.info("[Admin] Database vacuumed")
+        return jsonify(ok=True, message="ডাটাবেজ অপ্টিমাইজড")
+    except Exception as e:
+        logger.error(f"[Admin] Vacuum failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+
+
+@app.route("/api/admin/analytics/driver-usage")
+@admin_required
+def analytics_driver_usage():
+    """Get driver usage statistics for charts"""
+    days = request.args.get('days', 7, type=int)
+    try:
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        # Top drivers by driving time in last N days
+        cursor.execute("""
+            SELECT d.license, d.name, SUM(s.total_drive_sec) as total_sec
+            FROM sessions s
+            JOIN drivers d ON s.driver_id = d.id
+            WHERE s.date >= date('now', ?) AND s.status = 'completed'
+            GROUP BY d.id
+            ORDER BY total_sec DESC
+            LIMIT 10
+        """, (f"-{days} days",))
+
+        rows = cursor.fetchall()
+        drivers = [{'license': r[0], 'name': r[1], 'hours': r[2] / 3600} for r in rows]
+        conn.close()
+
+        return jsonify(ok=True, drivers=drivers)
+    except Exception as e:
+        logger.error(f"[Admin] Driver usage analytics failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+
+
+@app.route("/api/admin/analytics/hourly")
+@admin_required
+def analytics_hourly():
+    """Get hourly breakdown for heatmap"""
+    days = request.args.get('days', 7, type=int)
+    try:
+        from datetime import datetime, timedelta
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        # Get last 7 days of data by hour
+        data = [0] * 24
+        for i in range(days):
+            date = (datetime.now() - timedelta(days=i)).strftime('%Y-%m-%d')
+            cursor.execute("""
+                SELECT strftime('%H', started_at) as hour, SUM(total_drive_sec) as secs
+                FROM sessions
+                WHERE date = ? AND status = 'completed'
+                GROUP BY hour
+                ORDER BY hour
+            """, (date,))
+            for hour, secs in cursor.fetchall():
+                hour_idx = int(hour)
+                data[hour_idx] += secs / 3600  # Convert to hours
+
+        conn.close()
+        hourly_data = [{'hour': h, 'hours': round(data[h], 2)} for h in range(24)]
+        return jsonify(ok=True, hourly=hourly_data)
+    except Exception as e:
+        logger.error(f"[Admin] Hourly analytics failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
+
+
+@app.route("/api/admin/export/analytics")
+@admin_required
+def export_analytics_csv():
+    """Export analytics data as CSV"""
+    import csv
+    from io import StringIO
+
+    days = request.args.get('days', 7, type=int)
+    try:
+        conn = get_conn()
+        cursor = conn.cursor()
+
+        # Get driver usage data
+        cursor.execute("""
+            SELECT d.license, d.name, SUM(s.total_drive_sec) as total_sec
+            FROM sessions s
+            JOIN drivers d ON s.driver_id = d.id
+            WHERE s.date >= date('now', ?) AND s.status = 'completed'
+            GROUP BY d.id
+            ORDER BY total_sec DESC
+        """, (f"-{days} days",))
+
+        output = StringIO()
+        writer = csv.writer(output)
+        writer.writerow(['License', 'Driver Name', 'Total Hours', 'Total Seconds'])
+        for r in cursor.fetchall():
+            writer.writerow([r[0], r[1], round(r[2] / 3600, 2), r[2]])
+
+        conn.close()
+        output.seek(0)
+        from flask import Response
+        return Response(
+            output.getvalue(),
+            mimetype='text/csv',
+            headers={'Content-Disposition': f'attachment;filename=analytics_{datetime.now().strftime("%Y%m%d")}.csv'}
+        )
+    except Exception as e:
+        logger.error(f"[Admin] Export analytics failed: {e}")
+        return jsonify(ok=False, message=str(e)), 500
 
 
 @app.route("/api/hardware/ports")

@@ -53,33 +53,39 @@ class HardwareController:
 
     def connect(self):
         """Arduino-এর সাথে সংযোগ করুন"""
-        if self.mock:
-            logger.info("[HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু")
-            self._connected = True
-            return True
+        with self._lock:
+            if self.mock:
+                logger.info("[HW] Mock mode — হার্ডওয়্যার সিমুলেশন চালু")
+                self._connected = True
+                return True
 
-        if not self.port:
-            self.port = self.auto_detect_port()
+            if not self.port:
+                self.port = self.auto_detect_port()
 
-        if not self.port:
-            logger.error("[HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Connection failed.")
-            self._connected = False
-            return False
+            if not self.port:
+                logger.error("[HW] কোনো Arduino পোর্ট পাওয়া যায়নি। Connection failed.")
+                self._connected = False
+                return False
 
-        try:
-            self._ser = serial.Serial(self.port, self.baud, timeout=2)
-            time.sleep(2)  # Arduino reset সময় দিন
-            # Startup ack পড়ুন
-            if self._ser.in_waiting:
-                resp = self._ser.readline().decode("utf-8", errors="ignore").strip()
-                logger.info(f"[HW] Arduino: {resp}")
-            self._connected = True
-            logger.info(f"[HW] সংযুক্ত: {self.port} @ {self.baud} baud")
-            return True
-        except serial.SerialException as e:
-            logger.error(f"[HW] সংযোগ ব্যর্থ: {e}")
-            self._connected = False
-            return False
+            try:
+                self._ser = serial.Serial(self.port, self.baud, timeout=2)
+                time.sleep(2)  # Arduino reset সময় দিন
+                # Read all pending startup lines (Arduino may print multiple)
+                while self._ser.in_waiting:
+                    try:
+                        resp = self._ser.readline().decode("utf-8", errors="ignore").strip()
+                        if resp:
+                            logger.info(f"[HW] Arduino: {resp}")
+                    except Exception as e:
+                        logger.debug(f"[HW] Error reading startup line: {e}")
+                        break
+                self._connected = True
+                logger.info(f"[HW] সংযুক্ত: {self.port} @ {self.baud} baud")
+                return True
+            except serial.SerialException as e:
+                logger.error(f"[HW] সংযোগ ব্যর্থ: {e}")
+                self._connected = False
+                return False
 
     def send(self, command_name):
         """LED কমান্ড পাঠান"""
@@ -151,13 +157,15 @@ class HardwareController:
         return self._last_state
 
     def disconnect(self):
+        # Send off command first (thread-safe, uses its own lock)
         self.send("off")
-        if self._ser and self._ser.is_open:
-            try:
-                self._ser.close()
-            except Exception as e:
-                logger.warning(f"[HW] Close warning: {e}")
-        self._connected = False
+        with self._lock:
+            if self._ser and self._ser.is_open:
+                try:
+                    self._ser.close()
+                except Exception as e:
+                    logger.warning(f"[HW] Close warning: {e}")
+            self._connected = False
         logger.info("[HW] সংযোগ বিচ্ছিন্ন")
 
     def list_ports(self):

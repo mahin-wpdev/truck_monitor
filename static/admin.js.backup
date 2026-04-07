@@ -1,0 +1,842 @@
+// ========================================
+// Admin Dashboard JavaScript
+// ========================================
+
+// State
+let currentPage = 'dashboard';
+let activeSessions = [];
+let pollInterval = null;
+
+// ========================================
+// Navigation
+// ========================================
+document.addEventListener('DOMContentLoaded', () => {
+    initNavigation();
+    initTheme();
+    loadDashboard();
+    startPolling();
+});
+
+function initNavigation() {
+    // Handle nav item clicks
+    document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', (e) => {
+            e.preventDefault();
+            const page = item.dataset.page;
+            navigateTo(page);
+        });
+    });
+
+    // Logout
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+        if (confirm('লগআউট করতে চান?')) {
+            try {
+                await fetch('/admin/logout', { method: 'POST' });
+                window.location.href = '/admin/login';
+            } catch (err) {
+                showToast('লগআউট ব্যর্থ:', 'danger');
+            }
+        }
+    });
+}
+
+function navigateTo(page) {
+    // Update nav
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector(`[data-page="${page}"]`).classList.add('active');
+
+    // Update page visibility
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(`page-${page}`).classList.add('active');
+
+    // Update title
+    const titles = {
+        dashboard: 'ড্যাশবোর্ড',
+        drivers: 'ড্রাইভার ম্যানেজমেন্ট',
+        sessions: 'সেশন ম্যানেজমেন্ট',
+        analytics: 'এনালিটিক্স',
+        system: 'সিস্টেম কনফিগারেশন',
+        database: 'ডেটাবেজ টুলস',
+        logs: 'সিস্টেম লগ'
+    };
+    document.getElementById('page-title').textContent = titles[page] || page;
+
+    // Load page data
+    currentPage = page;
+    switch (page) {
+        case 'dashboard':
+            loadDashboard();
+            break;
+        case 'drivers':
+            loadDrivers();
+            break;
+        case 'sessions':
+            loadSessions();
+            break;
+        case 'analytics':
+            loadAnalytics();
+            break;
+        case 'system':
+            loadSystemConfig();
+            break;
+        case 'database':
+            loadDatabaseInfo();
+            break;
+        case 'logs':
+            loadLogs();
+            break;
+    }
+}
+
+// ========================================
+// API Helper
+// ========================================
+async function apiFetch(url, options = {}) {
+    try {
+        const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.message || 'API error');
+        }
+        return data;
+    } catch (err) {
+        showToast(`${url}: ${err.message}`, 'danger');
+        throw err;
+    }
+}
+
+// ========================================
+// Dashboard
+// ========================================
+async function loadDashboard() {
+    try {
+        const [stats, active] = await Promise.all([
+            apiFetch('/api/admin/stats'),
+            apiFetch('/api/admin/sessions/active')
+        ]);
+
+        // Update stats
+        document.getElementById('stat-total-drivers').textContent = stats.total_drivers || 0;
+        document.getElementById('stat-active-sessions').textContent = active.sessions?.length || 0;
+        document.getElementById('stat-drive-hours').textContent = (stats.drive_hours_today || 0).toFixed(1);
+        document.getElementById('stat-face-status').textContent = stats.face_recognition === 'active' ? '🟢 Active' : '⚪ Mock';
+
+        // Save active sessions for polling
+        activeSessions = active.sessions || [];
+
+        // Load activity feed
+        updateActivityFeed(active);
+
+        // Draw charts
+        drawWeeklyChart();
+    } catch (err) {
+        console.error('Failed to load dashboard:', err);
+    }
+}
+
+function updateActivityFeed(activeData) {
+    const feed = document.getElementById('activity-feed');
+    if (!feed) return;
+
+    const activities = [];
+
+    // Recent logins (last 20)
+    feed.innerHTML = '<li class="activity-item"><div class="activity-text">লোড হচ্ছে...</div></li>';
+}
+
+// Chart instances
+let weeklyChart = null;
+let topDriversChart = null;
+let hourlyChart = null;
+
+// Chart colors (dark theme)
+const chartColors = {
+    primary: 'rgba(59, 130, 246, 0.8)',
+    primaryLight: 'rgba(59, 130, 246, 0.2)',
+    success: 'rgba(34, 197, 94, 0.8)',
+    successLight: 'rgba(34, 197, 94, 0.2)',
+    warning: 'rgba(245, 158, 11, 0.8)',
+    warningLight: 'rgba(245, 158, 11, 0.2)',
+    danger: 'rgba(239, 68, 68, 0.8)',
+    dangerLight: 'rgba(239, 68, 68, 0.2)',
+};
+
+function destroyChart(chart) {
+    if (chart) {
+        chart.destroy();
+    }
+}
+
+function drawWeeklyChart() {
+    const canvas = document.getElementById('weeklyChart');
+    if (!canvas) return;
+
+    // Destroy previous chart
+    destroyChart(weeklyChart);
+
+    const ctx = canvas.getContext('2d');
+    // We need to fetch daily data for the past 7 days
+    weeklyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+            datasets: [{
+                label: 'Hours Driven',
+                data: [0, 0, 0, 0, 0, 0, 0],
+                borderColor: chartColors.primary,
+                backgroundColor: chartColors.primaryLight,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#9ca3af' }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: {
+                        color: '#9ca3af',
+                        callback: function(value) { return value + 'h'; }
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Fetch and update weekly chart with real data
+async function loadWeeklyChartData() {
+    try {
+        // Get last 7 days data from API (we'll create this endpoint)
+        // For now, we'll use driver usage which gives us cumulative - we need daily
+        const days = 7;
+        const data = await apiFetch(`/api/admin/analytics/hourly?days=${days}`);
+
+        if (weeklyChart && data.hourly) {
+            // Sum up hours by day (simplified - just show total hours per day)
+            const hoursByDay = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                hoursByDay.push({ day: dayName, hours: 0 });
+            }
+            // For demo: use the hourly data as placeholder
+            weeklyChart.data.datasets[0].data = data.hourly.map(h => parseFloat(h.hours.toFixed(1)));
+            weeklyChart.update();
+        }
+    } catch (err) {
+        console.error('Failed to load weekly chart:', err);
+    }
+}
+
+function drawDriverUsageChart(drivers) {
+    const canvas = document.getElementById('topDriversChart');
+    if (!canvas) return;
+
+    destroyChart(topDriversChart);
+
+    const ctx = canvas.getContext('2d');
+    const labels = drivers.map(d => d.name.length > 12 ? d.name.substring(0,12) + '...' : d.name);
+    const data = drivers.map(d => parseFloat(d.hours.toFixed(2)));
+
+    topDriversChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Total Hours',
+                data: data,
+                backgroundColor: chartColors.success,
+                borderRadius: 4,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            indexAxis: 'y',  // Horizontal bar chart
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#9ca3af', callback: (value) => value + 'h' }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { color: '#9ca3af' }
+                }
+            }
+        }
+    });
+}
+
+function drawHourlyChart(hourly) {
+    const canvas = document.getElementById('trendChart');
+    if (!canvas) return;
+
+    destroyChart(hourlyChart);
+
+    const ctx = canvas.getContext('2d');
+    const labels = hourly.map(h => `${h.hour}:00`);
+    const data = hourly.map(h => parseFloat(h.hours.toFixed(2)));
+
+    hourlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Hours Driven',
+                data: data,
+                borderColor: chartColors.warning,
+                backgroundColor: chartColors.warningLight,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 3,
+                pointHoverRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                    ticks: { color: '#9ca3af', maxRotation: 45, minRotation: 45 }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#9ca3af', callback: (value) => value + 'h' },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// ========================================
+// Dashboard
+
+// ========================================
+// Drivers
+// ========================================
+async function loadDrivers() {
+    const tbody = document.getElementById('drivers-table');
+    if (!tbody) return;
+
+    try {
+        const data = await apiFetch('/api/admin/drivers');
+        tbody.innerHTML = data.drivers.map(d => `
+            <tr>
+                <td><code>${d.license}</code></td>
+                <td>${d.name}</td>
+                <td>${d.vehicle}</td>
+                <td>${d.face_file ? '✅ আছে' : '❌ নেই'}</td>
+                <td>${d.active ? '🟢 সক্রিয়' : '🔴 নিষ্ক্রিয়'}</td>
+                <td>
+                    <button class="btn btn-sm btn-outline" onclick="openFaceModal('${d.license}','${d.name}')">📷 মুখ যোগ</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteDriver('${d.license}')">🗑️</button>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="6">লোড ব্যর্থ</td></tr>';
+    }
+}
+
+function showAddDriverModal() {
+    // Reset form
+    document.getElementById('add-driver-form').reset();
+    document.getElementById('modal-add-driver').classList.add('show');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+async function saveDriver(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = {
+        license: formData.get('license').toUpperCase(),
+        name: formData.get('name'),
+        pin: formData.get('pin'),
+        vehicle: formData.get('vehicle')
+    };
+
+    try {
+        const result = await apiFetch('/api/admin/add_driver', {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
+        showToast(result.message, 'success');
+        closeModal('modal-add-driver');
+        loadDrivers();
+    } catch (err) {
+        // Error handled in apiFetch
+    }
+}
+
+async function deleteDriver(license) {
+    if (!confirm(`নিশ্চিত: ${license} ডিলিট করবেন?`)) return;
+
+    try {
+        const data = await apiFetch(`/api/admin/delete_driver/${license}`, { method: 'DELETE' });
+        showToast(data.message, 'success');
+        loadDrivers();
+    } catch (err) {}
+}
+
+// ========================================
+// Sessions
+// ========================================
+async function loadSessions() {
+    try {
+        const data = await apiFetch('/api/admin/sessions/active');
+        const tbody = document.getElementById('sessions-table');
+        tbody.innerHTML = data.sessions?.map(s => `
+            <tr>
+                <td>${s.driver_name}</td>
+                <td><code>${s.license}</code></td>
+                <td>${new Date(s.started_at).toLocaleTimeString('bn-BD')}</td>
+                <td>${formatDuration(s.total_drive_sec)}</td>
+                <td>${s.total_rest_sec ? formatDuration(s.total_rest_sec) : '-'}</td>
+                <td>
+                    <button class="btn btn-sm btn-danger" onclick="forceLogout(${s.id})">🛑 Force Logout</button>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="6">কোনো সক্রিয় সেশন নেই</td></tr>';
+    } catch (err) {
+        document.getElementById('sessions-table').innerHTML = '<tr><td colspan="6">লোড ব্যর্থ</td></tr>';
+    }
+}
+
+async function forceLogout(sessionId) {
+    if (!confirm('এই সেশন বন্ধ করবেন?')) return;
+
+    try {
+        await apiFetch(`/api/admin/session/${sessionId}/force-logout`, { method: 'POST' });
+        showToast('সেশন বন্ধ করা হয়েছে', 'success');
+        loadSessions();
+    } catch (err) {}
+}
+
+// ========================================
+// Analytics
+// ========================================
+async function loadAnalytics() {
+    const days = parseInt(document.getElementById('analytics-range')?.value) || 7;
+
+    try {
+        const [usage, hourly] = await Promise.all([
+            apiFetch(`/api/admin/analytics/driver-usage?days=${days}`),
+            apiFetch(`/api/admin/analytics/hourly?days=${days}`)
+        ]);
+
+        drawDriverUsageChart(usage.drivers || []);
+        drawHourlyChart(hourly.hourly || []);
+    } catch (err) {
+        console.error('Analytics load failed:', err);
+    }
+}
+
+function drawDriverUsageChart(drivers) {
+    const canvas = document.getElementById('top-drivers-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#3b82f6';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ড্রাইভার ওয়ারিজন চার্ট (COMING SOON)', canvas.width/2, canvas.height/2);
+}
+
+function drawHourlyChart(hourly) {
+    const canvas = document.getElementById('trend-chart');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#22c55e';
+    ctx.font = '12px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('সাপ্তাহিক ট্রেন্ড চার্ট (COMING SOON)', canvas.width/2, canvas.height/2);
+}
+
+// ========================================
+// System Config
+// ========================================
+async function loadSystemConfig() {
+    try {
+        const data = await apiFetch('/api/admin/config');
+
+        // Hours
+        if (data.hours) {
+            document.getElementById('sys-daily').value = formatSecondsToTime(data.hours.daily_limit_sec);
+            document.getElementById('sys-cont').value = formatSecondsToTime(data.hours.cont_limit_sec);
+            document.getElementById('sys-weekly').value = Math.round(data.hours.weekly_limit_sec / 3600);
+            document.getElementById('sys-rest').value = Math.round(data.hours.rest_required_sec / 60);
+            document.getElementById('sys-warn').value = Math.round(data.hours.warn_before_sec / 60);
+        }
+
+        // Other
+        if (data.other) {
+            document.getElementById('sys-mock').checked = data.other.hardware_mock;
+            document.getElementById('sys-port').value = data.other.arduino_port || '';
+
+            // Tolerance slider
+            const tolSlider = document.getElementById('sys-tolerance');
+            const tolValue = document.getElementById('tolerance-value');
+            if (tolSlider) {
+                tolSlider.value = data.other.face_tolerance || 0.5;
+                if (tolValue) tolValue.textContent = (data.other.face_tolerance || 0.5).toFixed(2);
+            }
+        }
+
+        // Load ports
+        refreshPorts();
+        updateHwStatus();
+    } catch (err) {}
+}
+
+async function saveSystemConfig() {
+    const dailySec = parseTimeToSeconds(document.getElementById('sys-daily').value);
+    const contSec = parseTimeToSeconds(document.getElementById('sys-cont').value);
+    const weeklyHours = parseInt(document.getElementById('sys-weekly').value) || 0;
+    const restMin = parseInt(document.getElementById('sys-rest').value) || 0;
+    const warnMin = parseInt(document.getElementById('sys-warn').value) || 0;
+    const tolerance = parseFloat(document.getElementById('sys-tolerance').value);
+
+    if (dailySec <= 0 || contSec <= 0 || weeklyHours <= 0 || restMin <= 0) {
+        showToast('সব ফিল্ড প্রয়োজন', 'danger');
+        return;
+    }
+
+    const payload = {
+        daily_limit_sec: dailySec,
+        cont_limit_sec: contSec,
+        weekly_limit_sec: weeklyHours * 3600,
+        rest_required_sec: restMin * 60,
+        warn_before_sec: warnMin * 60,
+        face_tolerance: tolerance,
+        hardware_mock: document.getElementById('sys-mock').checked ? 1 : 0,
+        arduino_port: document.getElementById('sys-port').value
+    };
+
+    try {
+        const data = await apiFetch('/api/admin/config', {
+            method: 'POST',
+            body: JSON.stringify(payload)
+        });
+        showToast(data.message, 'success');
+    } catch (err) {}
+}
+
+async function resetSystemConfig() {
+    if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
+
+    try {
+        const data = await apiFetch('/api/admin/config/reset', { method: 'POST' });
+        showToast(data.message, 'success');
+        setTimeout(loadSystemConfig, 500);
+    } catch (err) {}
+}
+
+async function refreshPorts() {
+    try {
+        const data = await apiFetch('/api/hardware/ports');
+        const select = document.getElementById('sys-port');
+        if (select) {
+            select.innerHTML = '<option value="">-- পোর্ট সিলেক্ট করুন --</option>';
+            data.ports.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.device;
+                opt.textContent = `${p.device} (${p.description})`;
+                select.appendChild(opt);
+            });
+            if (data.current) select.value = data.current;
+        }
+    } catch (err) {}
+}
+
+async function connectHardware() {
+    const port = document.getElementById('sys-port').value;
+    if (!port) {
+        showToast('先选择COM port', 'danger');
+        return;
+    }
+
+    try {
+        const data = await apiFetch('/api/hardware/test', {
+            method: 'POST',
+            body: JSON.stringify({ command: 'connect', port })
+        });
+        updateHwStatus();
+        showToast(data.message, data.success ? 'success' : 'danger');
+    } catch (err) {}
+}
+
+function testHardware() {
+    const commands = ['set_login_success', 'set_error', 'green', 'yellow', 'red'];
+    const cmd = commands[Math.floor(Math.random() * commands.length)];
+    apiFetch('/api/hardware/test', {
+        method: 'POST',
+        body: JSON.stringify({ command: cmd })
+    }).then(data => showToast(data.message, 'success'));
+}
+
+function updateHwStatus() {
+    const el = document.getElementById('hw-status');
+    if (el) {
+        const mock = document.getElementById('sys-mock')?.checked;
+        const port = document.getElementById('sys-port')?.value;
+        el.innerHTML = mock ?
+            '🔵 Mock Mode (সিমুলেশন)' :
+            port ? `⚡ Connected: ${port}` : '⚪ Not Connected';
+    }
+}
+
+// ========================================
+// Database
+// ========================================
+async function loadDatabaseInfo() {
+    try {
+        const [stats, info] = await Promise.all([
+            apiFetch('/api/admin/stats'),
+            apiFetch('/api/admin/database/info')
+        ]);
+
+        document.getElementById('db-path').textContent = info.path || 'data/drivers.db';
+        document.getElementById('db-size').textContent = info.size || 'unknown';
+        document.getElementById('db-drivers').textContent = stats.total_drivers || 0;
+        document.getElementById('db-sessions').textContent = stats.sessions_today || 0;
+        document.getElementById('db-logs').textContent = info.logs_count || 0;
+    } catch (err) {}
+}
+
+async function backupDatabase() {
+    try {
+        const res = await fetch('/api/admin/backup');
+        if (res.ok) {
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `truck_monitor_backup_${new Date().toISOString().split('T')[0]}.db`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showToast('ব্যাকআপ ডাউনলোড হয়েছে', 'success');
+        } else {
+            showToast('ব্যাকআপ ব্যর্থ', 'danger');
+        }
+    } catch (err) {
+        showToast('Error: ' + err.message, 'danger');
+    }
+}
+
+async function restoreDatabase(input) {
+    if (!input.files?.length) return;
+    if (!confirm('ডাটা রিস্টোর করবেন? বর্তমান ডাটা মêche sarà coverups. ENSURE?')) return;
+
+    const file = input.files[0];
+    const formData = new FormData();
+    formData.append('backup', file);
+
+    try {
+        const res = await fetch('/api/admin/restore', {
+            method: 'POST',
+            body: formData
+        });
+        const data = await res.json();
+        showToast(data.message, data.ok ? 'success' : 'danger');
+        if (data.ok) location.reload();
+    } catch (err) {
+        showToast('রিস্টোর ব্যর্থ: ' + err.message, 'danger');
+    }
+    input.value = '';
+}
+
+async function vacuumDatabase() {
+    if (!confirm('VACUUM কমান্ড রান করবেন? This will optimize the database file. Continue?')) return;
+
+    try {
+        const data = await apiFetch('/api/admin/database/vacuum', { method: 'POST' });
+        showToast(data.message, 'success');
+    } catch (err) {}
+}
+
+// ========================================
+// Logs
+// ========================================
+async function loadLogs() {
+    const filter = document.getElementById('log-filter')?.value || 'all';
+    const tbody = document.getElementById('logs-table');
+    if (!tbody) return;
+
+    try {
+        const data = await apiFetch(`/api/admin/logs?filter=${filter}&limit=100`);
+        tbody.innerHTML = data.logs?.map(log => `
+            <tr>
+                <td style="font-family:monospace;font-size:0.8rem">${new Date(log.timestamp).toLocaleString('bn-BD')}</td>
+                <td><span class="badge ${log.type?.toLowerCase()}">${log.type}</span></td>
+                <td>${log.message}${log.license ? ` (${log.license})` : ''}</td>
+            </tr>
+        `).join('') || '<tr><td colspan="3">কোনো লগ নেই</td></tr>';
+    } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="3">লোড ব্যর্থ</td></tr>';
+    }
+}
+
+// ========================================
+// Export
+// ========================================
+function exportDriversCSV() {
+    window.location.href = '/api/admin/export/drivers?format=csv';
+}
+
+function exportLogsCSV() {
+    window.location.href = '/api/admin/export/logs?format=csv';
+}
+
+function exportAnalyticsCSV() {
+    const days = document.getElementById('analytics-range')?.value || 7;
+    window.location.href = `/api/admin/export/analytics?days=${days}&format=csv`;
+}
+
+// ========================================
+// Face Registration Modal
+// ========================================
+let currentDriverLicense = null;
+
+function openFaceModal(license, name) {
+    currentDriverLicense = license;
+    document.getElementById('face-driver-name').textContent = `${name} (${license})`;
+    document.getElementById('face-preview').querySelector('img').style.display = 'none';
+    document.getElementById('face-preview').querySelector('.face-placeholder').style.display = 'block';
+    document.getElementById('face-input').value = '';
+    document.getElementById('modal-face').classList.add('show');
+}
+
+function previewFace(input) {
+    if (input.files?.[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = document.getElementById('face-img');
+            img.src = e.target.result;
+            img.style.display = 'block';
+            document.querySelector('.face-placeholder').style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+async function saveFace() {
+    const img = document.getElementById('face-img');
+    if (img.style.display === 'none') {
+        showToast('ছবি নির্বাচন করুন', 'danger');
+        return;
+    }
+
+    try {
+        const data = await apiFetch('/api/admin/register_face', {
+            method: 'POST',
+            body: JSON.stringify({
+                license: currentDriverLicense,
+                image: img.src
+            })
+        });
+        showToast(data.message, 'success');
+        closeModal('modal-face');
+        loadDrivers();
+    } catch (err) {}
+}
+
+// ========================================
+// Utilities
+// ========================================
+function formatDuration(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    if (h > 0) return `${h}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+    return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function formatSecondsToTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return `${h}:${m.toString().padStart(2, '0')}`;
+}
+
+function parseTimeToSeconds(str) {
+    const parts = str.split(':').map(Number);
+    if (parts.length === 2) return (parts[0] * 3600) + (parts[1] * 60);
+    if (parts.length === 3) return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+    return 0;
+}
+
+function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container') || createToastContainer();
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const icons = { success: '✓', danger: '✗', warning: '⚠', info: 'ℹ' };
+    toast.innerHTML = `<span style="font-size:1.2rem">${icons[type] || 'ℹ'}</span><span>${message}</span>`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function createToastContainer() {
+    const div = document.createElement('div');
+    div.id = 'toast-container';
+    div.className = 'toast-container';
+    document.body.appendChild(div);
+    return div;
+}
+
+function refreshCurrentPage() {
+    navigateTo(currentPage);
+}
+
+// Polling for live updates
+function startPolling() {
+    pollInterval = setInterval(() => {
+        if (document.hidden) return; // Don't poll if tab not visible
+        if (currentPage === 'dashboard' || currentPage === 'sessions') {
+            navigateTo(currentPage);
+        }
+    }, 5000);
+}
+
+function stopPolling() {
+    if (pollInterval) clearInterval(pollInterval);
+}
+
+// Initialize tolerance slider
+document.addEventListener('input', (e) => {
+    if (e.target.id === 'sys-tolerance') {
+        document.getElementById('tolerance-value').textContent = parseFloat(e.target.value).toFixed(2);
+    }
+});
+
+// Clean up
+window.addEventListener('beforeunload', stopPolling);

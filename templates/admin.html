@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>এডমিন ড্যাশবোর্ড - ট্রাক মনিটর</title>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{--bg:#0a0f1a;--s1:#111827;--s2:#1a2333;--s3:#243044;--br:rgba(255,255,255,.08);--br2:rgba(255,255,255,.15);--tx:#f0f4ff;--mt:#7a8aaa;--ac:#3b82f6;--ac2:#1d4ed8;--gn:#22c55e;--gd:#166534;--am:#f59e0b;--rd:#ef4444;--rx:#991b1b}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -109,9 +111,9 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <a href="#logs" class="nav-item" data-section="logs">
 <span class="nav-icon">📋</span>লগ চেক
 </a>
-<a href="#config" class="nav-item" data-section="config">
-<span class="nav-icon">⚙️</span>সেটিংস
-</a>
+	<a href="#analytics" class="nav-item" data-section="analytics">
+	<span class="nav-icon">📈</span>এনালিটিক্স
+	</a>
 	<a href="#system" class="nav-item" data-section="system"><span class="nav-icon">⚙️</span>সিস্টেম সেটিংস</a>
 </nav>
 </aside>
@@ -196,6 +198,10 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <div class="stat-label">হার্ডওয়্যার</div>
 <div class="stat-value" id="stat-hardware">-</div>
 </div>
+	<div class="stat">
+	<div class="stat-label">সার্ভার একটিভ</div>
+	<div class="stat-value" id="stat-uptime">-</div>
+	</div>
 </div>
 <button class="btn btn-blue" onclick="loadStats()">📊 রিফ্রেশ</button>
 </div>
@@ -208,8 +214,44 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
 <h2>সিস্টেম লগ</h2>
 <button class="btn btn-blue btn-sm" onclick="loadLogs()">🔄 রিফ্রেশ</button>
 </div>
+	</div>
+</section>
 <div class="logs-container" id="logs-list">
 লোড হচ্ছে...
+</div>
+<!-- Analytics Section -->
+<section id="analytics" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>এনালিটিক্স & চার্ট</h2>
+<div class="flex" style="gap:0.5rem">
+<label for="analytics-range" style="color:var(--mt);align-self:center;font-size:0.9rem">দিন:</label>
+<select id="analytics-range" class="form-control" style="width:80px;padding:4px 8px" onchange="loadAnalytics()">
+<option value="7">৭</option>
+<option value="14">১৪</option>
+<option value="30">৩০</option>
+</select>
+<button class="btn btn-blue btn-sm" onclick="loadAnalytics()">🔄 রিফ্রেশ</button>
+<button class="btn btn-blue btn-sm" onclick="exportAnalyticsCSV()">📥 CSV</button>
+</div>
+</div>
+
+<div class="stats" style="grid-template-columns:1fr">
+<!-- Top Drivers Chart -->
+<div class="stat" style="grid-column:1 / -1">
+<div class="stat-label">শীর্ষ ড্রাইভার (ড্রাইভিং ঘণ্টা)</div>
+<div style="height:350px;position:relative">
+<canvas id="top-drivers-chart"></canvas>
+</div>
+</div>
+
+<!-- Hourly Trend Chart -->
+<div class="stat" style="grid-column:1 / -1">
+<div class="stat-label">দৈনিক ড্রাইভিং ট্রেন্ড (ঘণ্টা)</div>
+<div style="height:300px;position:relative">
+<canvas id="trend-chart"></canvas>
+</div>
+</div>
 </div>
 </div>
 </section>
@@ -303,165 +345,7 @@ header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5re
   </div>
   </section>
 
-    <div class="flex" style="gap:0.5rem;align-items:flex-end;margin-bottom:1rem">
-      <div style="flex:1">
-        <label style="display:block;margin-bottom:0.5rem;color:var(--mt);font-size:12px">COM Port</label>
-        <select id="hw-port-select" class="form-control" style="font-size:13px">
-          <option value="">-- পোর্ট সিলেক্ট করুন --</option>
-        </select>
-      </div>
-      <button class="btn btn-blue btn-sm" onclick="connectArduino()" style="margin-bottom:0.75rem">🔗 কানেক্ট</button>
-      <button class="btn btn-blue btn-sm" onclick="refreshPorts()" style="margin-bottom:0.75rem">🔄 রিফ্রেশ</button>
-    </div>
-
-    <div id="hw-status" style="margin-bottom:1rem;padding:0.75rem;background:var(--s2);border-radius:8px;font-size:12px">
-      <strong>স্ট্যাটাস:</strong> <span id="hw-status-text">−−</span>
-    </div>
-
-    <div class="alert" id="hw-alert" style="margin-bottom:1rem"></div>
-
-    <h3 style="margin:1rem 0 0.5rem;font-size:14px;color:var(--ac)">📋 LED কমান্ড টেস্ট</h3>
-    <div class="mg" style="grid-template-columns:repeat(3,1fr);gap:8px">
-      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('green')">🟢 সবুজ</button>
-      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('yellow')">🟡 হলুদ</button>
-      <button class="btn" style="background:#ef4444;color:#fff" onclick="sendHwCmd('red')">🔴 লাল</button>
-      <button class="btn" style="background:#6b7280;color:#fff" onclick="sendHwCmd('off')">⚫ বন্ধ</button>
-      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('flash_red')">🔴 Flash</button>
-      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('pulse_green')">🟢 Pulse</button>
-      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('flash_yellow')">🟡 Flash</button>
-      <button class="btn" style="background:#3b82f6;color:#fff" onclick="sendHwCmd('set_login_success')">✅ Login</button>
-      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('set_error')">❌ Error</button>
-    </div>
-  </div>
-  </section>
-
   <!-- Config Section -->
-<section id="config" class="content-section" style="display:none">
-<div class="card">
-<div class="flex flex-between mb-2">
-<h2>সিস্টেম কনফিগারেশন</h2>
-<button class="btn btn-blue btn-sm" onclick="loadConfig()">🔄 রিফ্রেশ</button>
-</div>
-<div id="config-alert" class="alert"></div>
-
-<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা (ঘণ্টা:মিনিট:সেকেন্ড)</h3>
-<div class="mg">
-<div class="mc">
-<div class="ml">দৈনিক সীমা</div>
-<div class="mv" id="cfg-daily">-</div>
-<input type="range" id="cfg-daily-slider" min="0" max="12" step="0.016666" value="8" oninput="updateDailyFromSlider()">
-<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
-<button class="btn btn-blue btn-sm" onclick="decreaseDaily()">-</button>
-<span id="cfg-daily-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">8:00:00</span>
-<button class="btn btn-blue btn-sm" onclick="increaseDaily()">+</button>
-</div>
-<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
-<input type="number" id="cfg-daily-h" min="0" max="99" value="8" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-daily-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-daily-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateDailyFromInputs()">
-</div>
-</div>
-
-<div class="mc">
-<div class="ml">একটানা সর্বোচ্চ</div>
-<div class="mv" id="cfg-cont">-</div>
-<input type="range" id="cfg-cont-slider" min="0" max="8" step="0.016666" value="4" oninput="updateContFromSlider()">
-<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
-<button class="btn btn-blue btn-sm" onclick="decreaseCont()">-</button>
-<span id="cfg-cont-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">4:00:00</span>
-<button class="btn btn-blue btn-sm" onclick="increaseCont()">+</button>
-</div>
-<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
-<input type="number" id="cfg-cont-h" min="0" max="99" value="4" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-cont-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-cont-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateContFromInputs()">
-</div>
-</div>
-
-<div class="mc">
-<div class="ml">সাপ্তাহিক সীমা</div>
-<div class="mv" id="cfg-weekly">-</div>
-<input type="range" id="cfg-weekly-slider" min="0" max="168" step="0.016666" value="48" oninput="updateWeeklyFromSlider()">
-<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
-<button class="btn btn-blue btn-sm" onclick="decreaseWeekly()">-</button>
-<span id="cfg-weekly-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">48:00:00</span>
-<button class="btn btn-blue btn-sm" onclick="increaseWeekly()">+</button>
-</div>
-<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
-<input type="number" id="cfg-weekly-h" min="0" max="999" value="48" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-weekly-m" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-weekly-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWeeklyFromInputs()">
-</div>
-</div>
-</div>
-
-<h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">💤 বাধ্যতামূলক</h3>
-<div class="mg">
-<div class="mc">
-<div class="ml">বাধ্যতামূলক বিশ্রাম সময়</div>
-<div class="mv" id="cfg-rest">-</div>
-<input type="range" id="cfg-rest-slider" min="0" max="60" step="0.016666" value="30" oninput="updateRestFromSlider()">
-<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
-<button class="btn btn-blue btn-sm" onclick="decreaseRest()">-</button>
-<span id="cfg-rest-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">30:00</span>
-<button class="btn btn-blue btn-sm" onclick="increaseRest()">+</button>
-</div>
-<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
-<input type="number" id="cfg-rest-m" min="0" max="99" value="30" style="width:45px;padding:4px;text-align:center" onchange="updateRestFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-rest-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateRestFromInputs()">
-</div>
-</div>
-
-<div class="mc">
-<div class="ml">সতর্কতা (এডভান্স)</div>
-<div class="mv" id="cfg-warn">-</div>
-<input type="range" id="cfg-warn-slider" min="0" max="60" step="0.016666" value="30" oninput="updateWarnFromSlider()">
-<div style="margin-top:.5rem; font-size:11px; color:var(--mt); text-align:center">
-<button class="btn btn-blue btn-sm" onclick="decreaseWarn()">-</button>
-<span id="cfg-warn-val" style="margin:0 .5rem;font-weight:600; font-family:'Courier New',monospace">30:00</span>
-<button class="btn btn-blue btn-sm" onclick="increaseWarn()">+</button>
-</div>
-<div style="display:flex; gap:4px; margin-top:6px; align-items:center; justify-content:center">
-<input type="number" id="cfg-warn-m" min="0" max="99" value="30" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
-<span>:</span>
-<input type="number" id="cfg-warn-s" min="0" max="59" value="0" style="width:45px;padding:4px;text-align:center" onchange="updateWarnFromInputs()">
-</div>
-<h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">🔌 হার্ডওয়্যার কনফিগারেশন</h3>
-<div class="mg">
-  <div class="mc">
-    <div class="ml">Mock Mode</div>
-    <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem">
-      <input type="checkbox" id="cfg-mock" style="width:18px;height:18px">
-      <label for="cfg-mock" style="font-size:12px;color:var(--mt)">Enable Mock Mode (সিমুলেশন)</label>
-    </div>
-    <div style="font-size:11px;color:var(--mt);margin-top:0.5rem">
-      When enabled, hardware is simulated. Uncheck to use real Arduino.
-    </div>
-  </div>
-  <div class="mc">
-    <div class="ml">COM Port (Real hardware)</div>
-    <input type="text" id="cfg-port" class="form-control" placeholder="COM3 atau /dev/ttyUSB0" style="font-size:12px;padding:6px">
-    <div style="font-size:11px;color:var(--mt);margin-top:0.5rem">
-      Only used when Mock Mode is disabled.
-    </div>
-  </div>
-</div>
-</div>
-</div>
-
-<div class="mt-2">
-<button class="btn btn-green" onclick="saveConfig()">💾 সংরক্ষণ করুন</button>
-<button class="btn btn-red" onclick="resetConfig()">🔄 ডিফল্টে রিসেট</button>
-</div>
-</div>
-</section>
 </main>
 </div>
 
@@ -534,18 +418,21 @@ async function apiFetch(url, options = {}) {
 
 // Navigation
 document.querySelectorAll('.nav-item').forEach(item => {
-item.addEventListener('click', (e) => {
-e.preventDefault();
-const section = item.dataset.section;
-document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
-document.getElementById(section).style.display = 'block';
-document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-item.classList.add('active');
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = item.dataset.section;
+        document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+        document.getElementById(section).style.display = 'block';
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
 
-if (section === 'drivers') refreshDrivers();
-if (section === 'stats') loadStats();
-if (section === 'logs') loadLogs();
-});
+        if (section === 'drivers') refreshDrivers();
+        if (section === 'stats') loadStats();
+        if (section === 'logs') loadLogs();
+        if (section === 'analytics') loadAnalytics();
+        if (section === 'system') loadSystemConfig();
+        // add-driver section doesn't need initial data load
+    });
 });
 
 // Drivers
@@ -717,6 +604,225 @@ async function loadStats() {
     }
 }
 
+
+// ========================================
+// Analytics with Chart.js
+// ========================================
+
+// Chart instances
+let topDriversChart = null;
+let hourlyChart = null;
+
+// Chart colors for dark theme
+const chartColors = {
+    primary: 'rgba(59, 130, 246, 0.8)',
+    primaryLight: 'rgba(59, 130, 246, 0.2)',
+    success: 'rgba(34, 197, 94, 0.8)',
+    successLight: 'rgba(34, 197, 94, 0.2)',
+    warning: 'rgba(245, 158, 11, 0.8)',
+    warningLight: 'rgba(245, 158, 11, 0.2)',
+    danger: 'rgba(239, 68, 68, 0.8)',
+    dangerLight: 'rgba(239, 68, 68, 0.2)',
+    gray: 'rgba(107, 114, 128, 0.8)',
+    grayLight: 'rgba(107, 114, 128, 0.2)'
+};
+
+// Destroy chart instance
+function destroyChart(chart) {
+    if (chart) {
+        chart.destroy();
+    }
+}
+
+// Load analytics data and render charts
+async function loadAnalytics() {
+    showLoading(true);
+    try {
+        const days = parseInt(document.getElementById('analytics-range')?.value) || 7;
+
+        const [usage, hourly] = await Promise.all([
+            apiFetch(`/api/admin/analytics/driver-usage?days=${days}`),
+            apiFetch(`/api/admin/analytics/hourly?days=${days}`)
+        ]);
+
+        drawTopDriversChart(usage.drivers || []);
+        drawHourlyChart(hourly.hourly || []);
+    } catch (err) {
+        console.error('Analytics load failed:', err);
+        showToast('এনালিটিকস লোড ব্যর্থ', 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Draw top drivers chart (horizontal bar chart)
+function drawTopDriversChart(drivers) {
+    const canvas = document.getElementById('top-drivers-chart');
+    if (!canvas) return;
+
+    destroyChart(topDriversChart);
+
+    // Prepare data - sort by hours descending and take top 10
+    const sortedDrivers = [...drivers]
+        .sort((a, b) => b.hours - a.hours)
+        .slice(0, 10);
+
+    const ctx = canvas.getContext('2d');
+    const labels = sortedDrivers.map(d => {
+        const name = d.name.length > 15 ? d.name.substring(0, 15) + '...' : d.name;
+        return `${name} (${d.license})`;
+    });
+    const data = sortedDrivers.map(d => parseFloat(d.hours.toFixed(2)));
+
+    // Generate different colors for each bar
+    const backgroundColors = data.map((_, idx) => {
+        const alpha = 0.8 - (idx * 0.05);
+        return `rgba(59, 130, 246, ${alpha})`;
+    });
+
+    topDriversChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'ড্রাইভিং ঘণ্টা',
+                data: data,
+                backgroundColor: backgroundColors,
+                borderRadius: 4,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const driver = sortedDrivers[context.dataIndex];
+                            return [
+                                `নাম: ${driver.name}`,
+                                `লাইসেন্স: ${driver.license}`,
+                                `ঘণ্টা: ${driver.hours.toFixed(2)}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        font: { size: 10 }
+                    }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: (value) => value + 'h'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Draw hourly trend chart (line chart)
+function drawHourlyChart(hourlyData) {
+    const canvas = document.getElementById('trend-chart');
+    if (!canvas) return;
+
+    destroyChart(hourlyChart);
+
+    const ctx = canvas.getContext('2d');
+    const labels = hourlyData.map(h => `${h.hour}:00`);
+    const data = hourlyData.map(h => parseFloat(h.hours.toFixed(2)));
+
+    // Create gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, 'rgba(245, 158, 11, 0.4)');
+    gradient.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+
+    hourlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'ড্রাইভিং ঘণ্টা',
+                data: data,
+                borderColor: chartColors.warning,
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: chartColors.warning,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.parsed.y.toFixed(2)} ঘণ্টা`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                    ticks: { 
+                        color: '#9ca3af',
+                        maxRotation: 45,
+                        minRotation: 45,
+                        font: { size: 10 }
+                    }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: (value) => value + 'h'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+
+// Export analytics as CSV
+function exportAnalyticsCSV() {
+    const days = document.getElementById('analytics-range')?.value || 7;
+    window.location.href = `/api/admin/export/analytics?days=${days}&format=csv`;
+}
+
+
+// Resize charts on window resize
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        if (topDriversChart) topDriversChart.resize();
+        if (hourlyChart) hourlyChart.resize();
+    }, 250);
+});
+
 // Logs
 async function loadLogs() {
     showLoading(true);
@@ -841,7 +947,7 @@ async function saveSystemConfig() {
         const warnMin = parseInt(document.getElementById('sys-warn').value) || 0;
 
         if (dailySec <= 0 || contSec <= 0 || weeklyHours <= 0 || restMin <= 0) {
-            showToast('সব ফিল্ডumes daroor hai', 'danger');
+            showToast('সব ফিল্ড প্রয়োজন', 'danger');
             return;
         }
 
@@ -991,23 +1097,6 @@ async function sendHwCmd(command) {
     }
 }
 
-
-// (msg, type = 'info') {
-    const el = document.getElementById('hw-alert');
-    el.textContent = msg;
-    el.className = 'alert show ' + (type === 'success' ? 'alert-success' : 'alert-danger');
-    setTimeout(() => el.classList.remove('show'), 4000);
-}
-
-// Auto-load ports when Arduino tab is selected
-document.querySelectorAll('.nav-item').forEach(item => {
-    item.addEventListener('click', () => {
-        if (item.dataset.section === 'arduino') {
-            setTimeout(refreshPorts, 100);
-        }
-    });
-});
-
 // Initialize - load data for currently visible section
 document.addEventListener('DOMContentLoaded', function() {
     const activeNav = document.querySelector('.nav-item.active');
@@ -1016,18 +1105,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (section === 'drivers') refreshDrivers();
         if (section === 'stats') loadStats();
         if (section === 'logs') loadLogs();
-        if (section === 'arduino') refreshPorts();
-        if (section === 'config') loadConfig();
+        if (section === 'analytics') loadAnalytics();
+        if (section === 'system') loadSystemConfig();
     }
-});
-
-
-// Hardware config change listeners
-document.getElementById('cfg-mock').addEventListener('change', function() {
-    currentConfig.mock = this.checked;
-});
-document.getElementById('cfg-port').addEventListener('input', function() {
-    currentConfig.port = this.value;
 });
 
 // Logout handler

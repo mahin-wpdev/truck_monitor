@@ -92,6 +92,28 @@ def init_db():
                 ('warn_before_sec', '1800'),       -- 30 minutes warning
                 ('warn_weekly_hours', '1');        -- 1 hour warning
         """)
+
+        # Performance indexes for frequently queried columns
+        c.executescript("""
+            -- Drivers: lookup by license (covers active filter too)
+            CREATE INDEX IF NOT EXISTS idx_drivers_license_active ON drivers(license, active);
+            CREATE INDEX IF NOT EXISTS idx_drivers_active ON drivers(active);
+
+            -- Sessions: optimize filtering by date, status, and driver_id
+            CREATE INDEX IF NOT EXISTS idx_sessions_driver_id ON sessions(driver_id);
+            CREATE INDEX IF NOT EXISTS idx_sessions_date ON sessions(date);
+            CREATE INDEX IF NOT EXISTS idx_sessions_status ON sessions(status);
+            CREATE INDEX IF NOT EXISTS idx_sessions_date_status ON sessions(date, status);
+            CREATE INDEX IF NOT EXISTS idx_sessions_started_at ON sessions(started_at);
+
+            -- Logs: optimize lookup by session and driver
+            CREATE INDEX IF NOT EXISTS idx_logs_session_id ON logs(session_id);
+            CREATE INDEX IF NOT EXISTS idx_logs_driver_id ON logs(driver_id);
+            CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON logs(timestamp);
+
+            -- Login attempts: optimize lookup by license
+            CREATE INDEX IF NOT EXISTS idx_login_attempts_license ON login_attempts(license);
+        """)
         conn.commit()
         logger = logging.getLogger(__name__)
         logger.info(f"[DB] ডেটাবেজ প্রস্তুত: {DB_PATH}")
@@ -125,8 +147,9 @@ def get_driver_by_license(license_no):
 
 
 def add_driver(license_no, name, pin_hash, vehicle, face_file=None):
-    conn = get_conn()
+    conn = None
     try:
+        conn = get_conn()
         conn.execute(
             "INSERT INTO drivers (license, name, pin_hash, vehicle, face_file) VALUES (?,?,?,?,?)",
             (license_no.upper(), name, pin_hash, vehicle, face_file)
@@ -136,7 +159,8 @@ def add_driver(license_no, name, pin_hash, vehicle, face_file=None):
     except sqlite3.IntegrityError:
         return False
     finally:
-        conn.close()
+        if conn:
+            conn.close()
 
 
 def update_driver_face(license_no, face_file):
@@ -236,10 +260,14 @@ def get_weekly_drive_sec(driver_id):
     conn = None
     try:
         conn = get_conn()
+        # Use local time for consistency with daily calculation
+        from datetime import datetime, timedelta
+        today = datetime.now().date()
+        week_ago = today - timedelta(days=6)
         row = conn.execute(
             """SELECT SUM(total_drive_sec) as total FROM sessions
-               WHERE driver_id=? AND date >= date('now', '-6 days')""",
-            (driver_id,)
+               WHERE driver_id=? AND date >= ?""",
+            (driver_id, week_ago.strftime("%Y-%m-%d"))
         ).fetchone()
         return row["total"] or 0
     except Exception as e:

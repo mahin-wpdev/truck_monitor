@@ -1,0 +1,21 @@
+2026-04-08 02:27:47,387 [INFO] [Config] Loaded 11 settings from database
+2026-04-08 02:27:48,387 [INFO] [DB] \u09a1\u09c7\u099f\u09be\u09ac\u09c7\u099c \u09aa\u09cd\u09b0\u09b8\u09cd\u09a4\u09c1\u09a4: C:\Users\mahin\truck_monitor\data\drivers.db
+2026-04-08 02:27:54,682 [INFO] [Face] \u09b2\u09cb\u09a1: \u09b0\u0995\u09bf\u09ac \u09b9\u09cb\u09b8\u09c7\u09a8 (DL-1234-DHK)
+2026-04-08 02:27:55,949 [INFO] [Face] \u09b2\u09cb\u09a1: \u09b8\u09be\u09b2\u09be\u09ae \u09ae\u09bf\u09af\u09bc\u09be (DL-5678-CTG)
+2026-04-08 02:27:57,182 [INFO] [Face] \u09b2\u09cb\u09a1: \u0995\u09b0\u09bf\u09ae \u0989\u09a6\u09cd\u09a6\u09bf\u09a8 (DL-9012-RJH)
+2026-04-08 02:27:57,182 [INFO] [Startup] 4 \u09a1\u09cd\u09b0\u09be\u0987\u09ad\u09be\u09b0 \u09b2\u09cb\u09a1 | Face: 3 \u09a8\u09bf\u09ac\u09a8\u09cd\u09a7\u09bf\u09a4
+2026-04-08 02:27:57,182 [INFO] [HW] Mock mode — \u09b9\u09be\u09b0\u09cd\u09a1\u0993\u09af\u09bc\u09cd\u09af\u09be\u09b0 \u09b8\u09bf\u09ae\u09c1\u09b2\u09c7\u09b6\u09a8 \u099a\u09be\u09b2\u09c1
+2026-04-08 02:27:57,182 [INFO] [Startup] HW: Mock | Face AI: Active
+2026-04-08 02:27:57,182 [INFO] =======================================================
+2026-04-08 02:27:57,182 [INFO]   \u099f\u09cd\u09b0\u09be\u0995 \u09a1\u09cd\u09b0\u09be\u0987\u09ad\u09be\u09b0 \u09ae\u09a8\u09bf\u099f\u09b0\u09bf\u0982 \u09b8\u09bf\u09b8\u09cd\u099f\u09c7\u09ae \u099a\u09be\u09b2\u09c1 \u09b9\u09af\u09bc\u09c7\u099b\u09c7
+2026-04-08 02:27:57,182 [INFO]   \u09ac\u09cd\u09b0\u09be\u0989\u099c\u09be\u09b0\u09c7 \u09af\u09be\u09a8: http://localhost:5000
+2026-04-08 02:27:57,182 [INFO]   Hardware: \u09b8\u09bf\u09ae\u09c1\u09b2\u09c7\u09b6\u09a8 (Mock)
+2026-04-08 02:27:57,182 [INFO]   Face AI:  \u09b8\u0995\u09cd\u09b0\u09bf\u09af\u09bc (OpenCV)
+2026-04-08 02:27:57,182 [INFO] =======================================================
+ * Serving Flask app 'main'
+ * Debug mode: off
+2026-04-08 02:27:57,190 [INFO] [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.0.104:5000
+2026-04-08 02:27:57,190 [INFO] [33mPress CTRL+C to quit[0m

@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>এডমিন ড্যাশবোর্ড - ট্রাক মনিটর</title>
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0f1a;--s1:#111827;--s2:#1a2333;--s3:#243044;--br:rgba(255,255,255,.08);--br2:rgba(255,255,255,.15);--tx:#f0f4ff;--mt:#7a8aaa;--ac:#3b82f6;--ac2:#1d4ed8;--gn:#22c55e;--gd:#166534;--am:#f59e0b;--rd:#ef4444;--rx:#991b1b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',Tahoma,sans-serif;min-height:100vh}
+header{background:var(--s1);border-bottom:1px solid var(--br);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.25rem;font-weight:600;color:var(--ac)}
+.logo span{color:var(--mt);font-size:.9rem;margin-left:.75rem}
+.container{display:grid;grid-template-columns:260px 1fr;gap:1.5rem;padding:1.5rem;max-width:1600px;margin:0 auto}
+.sidebar{background:var(--s1);border-radius:12px;padding:1.25rem;height:fit-content;position:sticky;top:1.5rem}
+.nav-item{display:flex;align-items:center;gap:.75rem;padding:.75rem 1rem;border-radius:8px;color:var(--mt);text-decoration:none;margin-bottom:.5rem;transition:all .2s}
+.nav-item:hover{background:var(--s2);color:var(--tx)}
+.nav-item.active{background:var(--ac2);color:#fff}
+.nav-icon{font-size:1.25rem}
+.main{padding:0}
+.card{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.card h2{font-size:1.1rem;margin-bottom:1rem;color:var(--tx);display:flex;align-items:center;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:var(--s2);border:1px solid var(--br);border-radius:10px;padding:1.25rem}
+.stat-label{font-size:.85rem;color:var(--mt);margin-bottom:.5rem}
+.stat-value{font-size:1.75rem;font-weight:700;color:var(--ac)}
+.stat-value.green{color:var(--gn)}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{text-align:left;padding:.875rem;border-bottom:1px solid var(--br)}
+.table th{color:var(--mt);font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.table tbody tr:hover{background:var(--s2)}
+.table .badge{display:inline-block;padding:.25rem .6rem;border-radius:99px;font-size:.75rem;font-weight:600}
+.badge.green{background:rgba(34,197,94,.2);color:#86efac}
+.badge.yellow{background:rgba(245,158,11,.2);color:#fcd34d}
+.badge.red{background:rgba(239,68,68,.2);color:#fca5a5}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1.25rem;border:none;border-radius:8px;font-size:.9rem;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.btn-blue{background:var(--ac2);color:#fff}
+.btn-blue:hover{background:var(--ac)}
+.btn-green{background:var(--gd);color:#fff}
+.btn-green:hover{background:#15803d}
+.btn-red{background:var(--rx);color:#fff}
+.btn-red:hover{background:#b91c1c}
+.btn-sm{padding:.4rem .75rem;font-size:.8rem}
+.mt-2{margin-top:1.5rem}
+.mb-2{margin-bottom:1rem}
+.flex{display:flex;align-items:center;gap:1rem}
+.flex-between{justify-content:space-between}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;margin-bottom:.5rem;color:var(--mt);font-size:.9rem}
+.form-control{width:100%;padding:.75rem;background:var(--s2);border:1px solid var(--br);border-radius:8px;color:var(--tx);font-size:.9rem;font-family:inherit}
+.form-control:focus{border-color:var(--ac);outline:none}
+.alert{padding:.875rem 1rem;border-radius:8px;margin-bottom:1rem;display:none}
+.alert.show{display:block}
+.alert-success{background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:#86efac}
+.alert-danger{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.3);color:#fca5a5}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.7);z-index:1000;align-items:center;justify-content:center}
+.modal.show{display:flex}
+.modal-content{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.face-preview{width:150px;height:150px;background:var(--s2);border:2px dashed var(--br);border-radius:8px;display:flex;align-items:center;justify-content:center;margin:1rem auto;cursor:pointer;overflow:hidden}
+.face-preview img{width:100%;height:100%;object-fit:cover}
+.face-preview input{display:none}
+.logs-container{max-height:400px;overflow-y:auto;font-family:'Courier New',monospace;font-size:.85rem}
+.log-entry{padding:.5rem;border-bottom:1px solid var(--br);display:flex;gap:1rem}
+.log-time{color:var(--mt);min-width:120px}
+.log-type{font-weight:600;min-width:80px}
+.log-type.INFO{color:var(--ac)}
+.log-type.WARNING{color:var(--am)}
+.log-type.ERROR{color:var(--rd)}
+
+/* Toast animations */
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🚛 ট্রাক ড্রাইভার মনিটর <span>｜ এডমিন প্যানেল</span></div>
+<div style="display:flex;gap:.5rem">
+<a href="/" class="btn btn-blue btn-sm">← ফিরে যান</a>
+<button id="btn-logout" class="btn btn-red btn-sm">🚪 লগআউট</button>
+</div>
+</header>
+
+<!-- Toast notifications -->
+<div id="toast-container" style="position:fixed;top:1rem;right:1rem;z-index:9999;max-width:350px"></div>
+
+<!-- Loading overlay -->
+<div id="loading-overlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:9998;align-items:center;justify-content:center">
+  <div style="background:var(--s1);padding:2rem;border-radius:12px;text-align:center;border:1px solid var(--br)">
+    <div style="font-size:2rem;margin-bottom:1rem">⏳</div>
+    <div style="color:var(--tx)">লোড হচ্ছে...</div>
+  </div>
+</div>
+
+<div class="container">
+<aside class="sidebar">
+<nav>
+<a href="#drivers" class="nav-item active" data-section="drivers">
+<span class="nav-icon">👥</span>ড্রাইভার তালিকা
+</a>
+<a href="#add-driver" class="nav-item" data-section="add-driver">
+<span class="nav-icon">➕</span>নতুন ড্রাইভার
+</a>
+<a href="#stats" class="nav-item" data-section="stats">
+<span class="nav-icon">📊</span>সিস্টেম স্ট্যাট
+</a>
+<a href="#logs" class="nav-item" data-section="logs">
+<span class="nav-icon">📋</span>লগ চেক
+</a>
+	<a href="#analytics" class="nav-item" data-section="analytics">
+	<span class="nav-icon">📈</span>এনালিটিক্স
+	</a>
+	<a href="#system" class="nav-item" data-section="system"><span class="nav-icon">⚙️</span>সিস্টেম সেটিংস</a>
+</nav>
+</aside>
+
+<main class="main">
+<!-- Drivers Section -->
+<section id="drivers" class="content-section">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>ড্রাইভার তালিকা</h2>
+<button class="btn btn-blue btn-sm" onclick="refreshDrivers()">🔄 রিফ্রেশ</button>
+</div>
+<div class="table-responsive">
+<table class="table">
+<thead>
+<tr>
+<th>লাইসেন্স</th>
+<th>নাম</th>
+<th>যান</th>
+<th>মুখ ছবি</th>
+<th>স্ট্যাটস</th>
+<th>অ্যাকশন</th>
+</tr>
+</thead>
+<tbody id="drivers-table">
+<tr><td colspan="6">লোড হচ্ছে...</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Add Driver Section -->
+<section id="add-driver" class="content-section" style="display:none">
+<div class="card">
+<h2>নতুন ড্রাইভার যোগ করুন</h2>
+<form id="add-driver-form">
+<div class="form-group">
+<label>লাইসেন্স নম্বর</label>
+<input type="text" class="form-control" name="license" placeholder="যেমন: DL-1234-DHK" required>
+</div>
+<div class="form-group">
+<label>ড্রাইভার নাম</label>
+<input type="text" class="form-control" name="name" placeholder="রকিব হোসেন" required>
+</div>
+<div class="form-group">
+<label>PIN (৪ ডিজিট)</label>
+<input type="text" class="form-control" name="pin" pattern="\d{4}" maxlength="4" placeholder="1234" required>
+</div>
+<div class="form-group">
+<label>যান নম্বর</label>
+<input type="text" class="form-control" name="vehicle" placeholder="ঢাকা-মেট্রো- ট-১১-৭৭৪৩" required>
+</div>
+<button type="submit" class="btn btn-green">➕ যোগ করুন</button>
+</form>
+<div id="add-driver-alert" class="alert"></div>
+</div>
+</section>
+
+<!-- Stats Section -->
+<section id="stats" class="content-section" style="display:none">
+<div class="card">
+<h2>সিস্টেম স্ট্যাটস</h2>
+<div class="stats" id="stats-grid">
+<div class="stat">
+<div class="stat-label">টোটাল ড্রাইভার</div>
+<div class="stat-value" id="stat-total-drivers">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">আজের সেশন</div>
+<div class="stat-value" id="stat-sessions-today">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">আজে ড্রাইভিং (ঘণ্টা)</div>
+<div class="stat-value" id="stat-drive-hours">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">ফেস রিকগ್ನিশন</div>
+<div class="stat-value" id="stat-face">-</div>
+</div>
+<div class="stat">
+<div class="stat-label">হার্ডওয়্যার</div>
+<div class="stat-value" id="stat-hardware">-</div>
+</div>
+</div>
+<button class="btn btn-blue" onclick="loadStats()">📊 রিফ্রেশ</button>
+</div>
+</section>
+
+<!-- Logs Section -->
+<section id="logs" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>সিস্টেম লগ</h2>
+<button class="btn btn-blue btn-sm" onclick="loadLogs()">🔄 রিফ্রেশ</button>
+</div>
+
+<!-- Analytics Section -->
+<section id="analytics" class="content-section" style="display:none">
+<div class="card">
+<div class="flex flex-between mb-2">
+<h2>এনালিটিক্স & চার্ট</h2>
+<div class="flex" style="gap:0.5rem">
+<label for="analytics-range" style="color:var(--mt);align-self:center;font-size:0.9rem">দিন:</label>
+<select id="analytics-range" class="form-control" style="width:80px;padding:4px 8px" onchange="loadAnalytics()">
+<option value="7">৭</option>
+<option value="14">১৪</option>
+<option value="30">৩০</option>
+</select>
+<button class="btn btn-blue btn-sm" onclick="loadAnalytics()">🔄 রিফ্রেশ</button>
+<button class="btn btn-blue btn-sm" onclick="exportAnalyticsCSV()">📥 CSV</button>
+</div>
+</div>
+
+<div class="stats" style="grid-template-columns:1fr">
+<!-- Top Drivers Chart -->
+<div class="stat" style="grid-column:1 / -1">
+<div class="stat-label">শীর্ষ ড্রাইভার (ড্রাইভিং ঘণ্টা)</div>
+<div style="height:350px;position:relative">
+<canvas id="top-drivers-chart"></canvas>
+</div>
+</div>
+
+<!-- Hourly Trend Chart -->
+<div class="stat" style="grid-column:1 / -1">
+<div class="stat-label">দৈনিক ড্রাইভিং ট্রেন্ড (ঘণ্টা)</div>
+<div style="height:300px;position:relative">
+<canvas id="trend-chart"></canvas>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="logs-container" id="logs-list">
+লোড হচ্ছে...
+</div>
+</div>
+</section>
+
+  <!-- System Configuration Section (Hardware + Time Limits) -->
+  <section id="system" class="content-section" style="display:none">
+  <div class="card">
+  <div class="flex flex-between mb-2">
+  <h2>⚙️ সিস্টেম সেটিংস</h2>
+  <button class="btn btn-blue btn-sm" onclick="loadSystemConfig()">🔄 রিফ্রেশ</button>
+  </div>
+  <div id="system-alert" class="alert"></div>
+
+  <!-- Hardware Configuration -->
+  <h3 style="margin:1.5rem 0 1rem;color:var(--ac);border-bottom:1px solid var(--br);padding-bottom:.5rem">🔌 হার্ডওয়্যার</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">Mock Mode</div>
+  <div style="display:flex; align-items:center; gap:0.5rem; margin-top:0.5rem">
+  <input type="checkbox" id="sys-mock" style="width:18px;height:18px">
+  <label for="sys-mock" style="font-size:13px;color:var(--mt)">সিমুলেশন মোড (ডেমো)</label>
+  </div>
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+   unchecked = real Arduino ব্যবহার করবেন
+  </div>
+  </div>
+
+  <div class="mc">
+  <div class="ml">COM Port</div>
+  <select id="sys-port" class="form-control" style="font-size:12px;padding:6px">
+  <option value="">-- পোর্ট সিলেস্ট করুন --</option>
+  </select>
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+   মোড সেট করে কানেক্ট করুন
+  </div>
+  </div>
+  </div>
+
+  <div style="margin:1rem 0;padding:1rem;background:var(--s2);border-radius:8px">
+  <div id="hw-status-text"><strong>স্ট্যাটাস:</strong> −−</div>
+  </div>
+
+  <div style="margin-bottom:1.5rem">
+  <button class="btn btn-blue btn-sm" onclick="connectHardware()">🔗 কানেক্ট/ডিসকানেক্ট</button>
+  <button class="btn btn-blue btn-sm" onclick="refreshPorts()">🔄 পোর্ট রিফ্রেশ</button>
+  <button class="btn btn-blue btn-sm" onclick="sendHwCmd('set_login_success')">🟢 LED টেস্ট</button>
+  </div>
+
+  <!-- Time Limits -->
+  <h3 style="margin:1.5rem 0 1rem;color:var(--gn);border-bottom:1px solid var(--br);padding-bottom:.5rem">⏱️ ড্রাইভিং সীমা</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">দৈনিক সীমা (ঘণ্টা:মিনিট)</div>
+  <input type="text" id="sys-daily" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="8:00" value="8:00">
+  </div>
+
+  <div class="mc">
+  <div class="ml">একটানা সর্বোচ্চ (ঘণ্টা:মিনিট)</div>
+  <input type="text" id="sys-cont" class="form-control" style="font-family:'Courier New',font-size:14px;text-align:center;padding:8px" placeholder="4:00" value="4:00">
+  </div>
+
+  <div class="mc">
+  <div class="ml">সাপ্তাহিক সীমা (ঘণ্টা)</div>
+  <input type="number" id="sys-weekly" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="168" value="48">
+  </div>
+  </div>
+
+  <h3 style="margin:1.5rem 0 1rem;color:var(--am);border-bottom:1px solid var(--br);padding-bottom:.5rem">💬相关知识</h3>
+  <div class="mg">
+  <div class="mc">
+  <div class="ml">বাধ্যতামূলক বিশ্রাম (মিনিট)</div>
+  <input type="number" id="sys-rest" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="1" max="180" value="30">
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+  4 ঘন্টা ড্রাইভিং পর প্রয়োজন
+  </div>
+  </div>
+
+  <div class="mc">
+  <div class="ml">সতর্কতা (এডভান্স) (মিনিট)</div>
+  <input type="number" id="sys-warn" class="form-control" style="font-size:14px;text-align:center;padding:8px" min="0" max="120" value="30">
+  <div style="font-size:11px;color:var(--mt);margin-top:0.25rem">
+  সীমার আগে সতর্কতা দেখান
+  </div>
+  </div>
+  </div>
+
+  <div class="mt-2" style="padding-top:1.5rem;border-top:1px solid var(--br);margin-top:1.5rem">
+  <button class="btn btn-green" onclick="saveSystemConfig()" style="padding:0.75rem 2rem;font-size:1rem">💾 সংরক্ষণ করুন</button>
+  <button class="btn btn-red" onclick="resetSystemConfig()">🔄 ডিফল্টে রিসেট</button>
+  </div>
+  </div>
+  </section>
+
+    <div class="flex" style="gap:0.5rem;align-items:flex-end;margin-bottom:1rem">
+      <div style="flex:1">
+        <label style="display:block;margin-bottom:0.5rem;color:var(--mt);font-size:12px">COM Port</label>
+        <select id="hw-port-select" class="form-control" style="font-size:13px">
+          <option value="">-- পোর্ট সিলেক্ট করুন --</option>
+        </select>
+      </div>
+      <button class="btn btn-blue btn-sm" onclick="connectArduino()" style="margin-bottom:0.75rem">🔗 কানেক্ট</button>
+      <button class="btn btn-blue btn-sm" onclick="refreshPorts()" style="margin-bottom:0.75rem">🔄 রিফ্রেশ</button>
+    </div>
+
+    <div id="hw-status" style="margin-bottom:1rem;padding:0.75rem;background:var(--s2);border-radius:8px;font-size:12px">
+      <strong>স্ট্যাটাস:</strong> <span id="hw-status-text">−−</span>
+    </div>
+
+    <div class="alert" id="hw-alert" style="margin-bottom:1rem"></div>
+
+    <h3 style="margin:1rem 0 0.5rem;font-size:14px;color:var(--ac)">📋 LED কমান্ড টেস্ট</h3>
+    <div class="mg" style="grid-template-columns:repeat(3,1fr);gap:8px">
+      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('green')">🟢 সবুজ</button>
+      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('yellow')">🟡 হলুদ</button>
+      <button class="btn" style="background:#ef4444;color:#fff" onclick="sendHwCmd('red')">🔴 লাল</button>
+      <button class="btn" style="background:#6b7280;color:#fff" onclick="sendHwCmd('off')">⚫ বন্ধ</button>
+      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('flash_red')">🔴 Flash</button>
+      <button class="btn" style="background:#22c55e;color:#fff" onclick="sendHwCmd('pulse_green')">🟢 Pulse</button>
+      <button class="btn" style="background:#f59e0b;color:#fff" onclick="sendHwCmd('flash_yellow')">🟡 Flash</button>
+      <button class="btn" style="background:#3b82f6;color:#fff" onclick="sendHwCmd('set_login_success')">✅ Login</button>
+      <button class="btn" style="background:#dc2626;color:#fff" onclick="sendHwCmd('set_error')">❌ Error</button>
+    </div>
+  </div>
+  </section>
+
+  <!-- Config Section -->
+</main>
+</div>
+
+<!-- Modal: Register Face -->
+<div class="modal" id="face-modal">
+<div class="modal-content">
+<h2 class="mb-2">মুখ নিবন্ধন করুন</h2>
+<p id="face-driver-name" style="color:var(--mt);margin-bottom:1rem"></p>
+
+<div class="flex" style="gap:.5rem;margin-bottom:1rem">
+<button type="button" class="btn btn-blue btn-sm" onclick="startWebcam()">📸 ওয়েবক্যাম</button>
+<button type="button" class="btn btn-blue btn-sm" onclick="document.getElementById('face-input').click()">📁 ফাইল</button>
+<button type="button" class="btn btn-red btn-sm" onclick="stopWebcam()" id="stop-cam-btn" style="display:none">🛑 বন্ধ</button>
+</div>
+
+<video id="webcam-video" autoplay playsinline style="width:100%;max-height:300px;background:#000;border-radius:8px;display:none;margin-bottom:1rem"></video>
+
+<div class="face-preview" id="face-preview" onclick="document.getElementById('face-input').click()">
+<img id="preview-img" style="display:none">
+<span id="preview-placeholder" style="color:var(--mt);font-size:.9rem">📷 ছবি আপলোড করুন</span>
+<input type="file" id="face-input" accept="image/*" onchange="previewFace(event)">
+</div>
+
+<div id="face-alert" class="alert"></div>
+
+<div class="flex" style="margin-top:1rem;justify-content:flex-end">
+<button class="btn btn-red" onclick="closeFaceModal()">বাতিল</button>
+<button class="btn btn-green" onclick="saveFace()">💾 সংরক্ষণ</button>
+</div>
+</div>
+</div>
+
+<script>
+const API_BASE = '/api';
+let currentDriverLicense = null;
+
+// Toast notification
+function showToast(message, type = 'info', duration = 4000) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    const colors = { info: 'var(--ac)', success: 'var(--gn)', warning: 'var(--am)', danger: 'var(--rd)' };
+    toast.style.cssText = `padding:1rem;margin-bottom:.5rem;background:var(--s1);border:1px solid ${colors[type]||colors.info};border-radius:8px;color:var(--tx);box-shadow:0 4px 12px rgba(0,0,0,.3);animation:slideIn .3s ease-out`;
+    toast.innerHTML = `<div style="display:flex;align-items:center;gap:.5rem"><span style="color:${colors[type]};font-size:1.2rem">${type==='success'?'✓':type==='danger'?'✗':type==='warning'?'⚠':'ℹ'}</span><span>${message}</span></div>`;
+    container.appendChild(toast);
+    setTimeout(() => { toast.style.opacity='0';toast.style.transform='translateX(100%)';setTimeout(()=>toast.remove(),300); }, duration);
+}
+
+// Loading overlay
+function showLoading(show = true) {
+    document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none';
+}
+
+// API helper with loading and error handling
+async function apiFetch(url, options = {}) {
+    showLoading(true);
+    try {
+        const res = await fetch(url, {
+            headers: { 'Content-Type': 'application/json' },
+            ...options
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+            throw new Error(data.message || 'API request failed');
+        }
+        return data;
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Navigation
+document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', (e) => {
+        e.preventDefault();
+        const section = item.dataset.section;
+        document.querySelectorAll('.content-section').forEach(s => s.style.display = 'none');
+        document.getElementById(section).style.display = 'block';
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        item.classList.add('active');
+
+        if (section === 'drivers') refreshDrivers();
+        if (section === 'stats') loadStats();
+        if (section === 'logs') loadLogs();
+        if (section === 'analytics') loadAnalytics();
+        if (section === 'system') loadSystemConfig();
+        // add-driver section doesn't need initial data load
+    });
+});
+
+// Drivers
+async function refreshDrivers() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/drivers');
+        const data = await res.json();
+        const tbody = document.getElementById('drivers-table');
+        if (!data.drivers || data.drivers.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">কোনো ড্রাইভার নেই</td></tr>';
+            return;
+        }
+        tbody.innerHTML = data.drivers.map(d => `
+<tr>
+<td><code style="color:var(--ac);font-family:Courier New">${d.license}</code></td>
+<td>${d.name}</td>
+<td>${d.vehicle}</td>
+<td>${d.face_file ? '<span class="badge green">✅ আছে</span>' : '<span class="badge yellow">❌ নেই</span>'}</td>
+<td>${d.active ? '<span class="badge green">সক্রিয়</span>' : '<span class="badge red">নিষ্ক্রিয়</span>'}</td>
+<td>
+<button class="btn btn-blue btn-sm" onclick="openFaceModal('${d.license}','${d.name}')">📷 মুখ যোগ</button>
+<button class="btn btn-red btn-sm" onclick="deleteDriver('${d.license}')">🗑️ ডিলিট</button>
+</td>
+</tr>
+`).join('');
+    } catch (err) {
+        showToast('ড্রাইভার তালিকা লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+async function deleteDriver(license) {
+    if (!confirm(`নিশ্চিত: ${license} ড্রাইভার ডিলিট করবেন?`)) return;
+    showLoading(true);
+    try {
+        const res = await fetch(`/api/admin/delete_driver/${license}`, { method: 'DELETE' });
+        const data = await res.json();
+        showToast(data.message, data.ok ? 'success' : 'danger');
+        if (data.ok) refreshDrivers();
+    } catch (err) {
+        showToast('ডিলিট ব্যর্থ হয়েছে: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Face Registration
+function openFaceModal(license, name) {
+currentDriverLicense = license;
+document.getElementById('face-driver-name').textContent = `ড্রাইভার: ${name} (${license})`;
+document.getElementById('preview-img').style.display = 'none';
+document.getElementById('preview-placeholder').style.display = 'block';
+document.getElementById('webcam-video').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'none';
+stopWebcam(); // Ensure any previous stream is stopped
+document.getElementById('face-alert').className = 'alert';
+document.getElementById('face-modal').classList.add('show');
+}
+
+function closeFaceModal() {
+stopWebcam();
+document.getElementById('face-modal').classList.remove('show');
+currentDriverLicense = null;
+}
+
+function previewFace(e) {
+const file = e.target.files[0];
+if (!file) return;
+stopWebcam();
+const reader = new FileReader();
+reader.onload = (evt) => {
+document.getElementById('preview-img').src = evt.target.result;
+document.getElementById('preview-img').style.display = 'block';
+document.getElementById('preview-placeholder').style.display = 'none';
+};
+reader.readAsDataURL(file);
+}
+
+let webcamStream = null;
+
+async function startWebcam() {
+try {
+const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+webcamStream = stream;
+const video = document.getElementById('webcam-video');
+video.srcObject = stream;
+video.style.display = 'block';
+document.getElementById('preview-img').style.display = 'none';
+document.getElementById('preview-placeholder').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'inline-flex';
+showAlert('face-alert', 'ওয়েবক্যাম চালু। ক্যাপচার বাটনে ক্লিক করুন (নিষ্ক্রিয় করতে ফটো তোলুন)', 'info');
+} catch (err) {
+showAlert('face-alert', 'ওয়েবক্যাম অ্যাক্সেস নিয়ে সমস্যা: ' + err.message, 'danger');
+}
+}
+
+function stopWebcam() {
+if (webcamStream) {
+webcamStream.getTracks().forEach(track => track.stop());
+webcamStream = null;
+document.getElementById('webcam-video').style.display = 'none';
+document.getElementById('stop-cam-btn').style.display = 'none';
+}
+}
+
+// Capture photo from webcam
+document.getElementById('webcam-video').addEventListener('click', function() {
+if (!webcamStream) return;
+const video = this;
+const canvas = document.createElement('canvas');
+canvas.width = video.videoWidth;
+canvas.height = video.videoHeight;
+const ctx = canvas.getContext('2d');
+ctx.drawImage(video, 0, 0);
+const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+document.getElementById('preview-img').src = dataUrl;
+document.getElementById('preview-img').style.display = 'block';
+document.getElementById('preview-placeholder').style.display = 'none';
+showAlert('face-alert', 'ফটো ক্যাপচার হয়েছে। সংরক্ষণ করতে Bengals Save বাটনে ক্লিক করুন', 'success');
+});
+
+async function saveFace() {
+if (!currentDriverLicense) return;
+const img = document.querySelector('#face-preview img');
+if (!img) {
+showAlert('face-alert', 'কোনো ছবি নির্বাচন করা হয়নি', 'danger');
+return;
+}
+const res = await fetch('/api/admin/register_face', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify({ license: currentDriverLicense, image: img.src })
+});
+const data = await res.json();
+showAlert('face-alert', data.message, data.ok ? 'success' : 'danger');
+if (data.ok) {
+setTimeout(() => {
+closeFaceModal();
+refreshDrivers();
+}, 1000);
+}
+}
+function showAlert(id, msg, type) {
+const el = document.getElementById(id);
+el.textContent = msg;
+el.className = `alert show ${type === 'success' ? 'alert-success' : 'alert-danger'}`;
+}
+
+// Stats
+async function loadStats() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/stats');
+        const data = await res.json();
+        document.getElementById('stat-total-drivers').textContent = data.total_drivers;
+        document.getElementById('stat-sessions-today').textContent = data.sessions_today;
+        document.getElementById('stat-drive-hours').textContent = data.drive_hours_today;
+        document.getElementById('stat-face').textContent = data.face_recognition === 'active' ? '✅ সক্রিয়' : '⚪ Mock';
+        document.getElementById('stat-face').className = 'stat-value ' + (data.face_recognition === 'active' ? 'green' : '');
+        document.getElementById('stat-hardware').textContent = data.hardware === 'real' ? '⚡ Real' : '🔵 Mock';
+        document.getElementById('stat-hardware').className = 'stat-value ' + (data.hardware === 'real' ? 'green' : '');
+        document.getElementById('stat-uptime').textContent = data.server_uptime;
+    } catch (err) {
+        showToast('স্ট্যাটিস্টিক লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+
+// ========================================
+// Analytics with Chart.js
+// ========================================
+
+// Chart instances
+let topDriversChart = null;
+let hourlyChart = null;
+
+// Chart colors for dark theme
+const chartColors = {
+    primary: 'rgba(59, 130, 246, 0.8)',
+    primaryLight: 'rgba(59, 130, 246, 0.2)',
+    success: 'rgba(34, 197, 94, 0.8)',
+    successLight: 'rgba(34, 197, 94, 0.2)',
+    warning: 'rgba(245, 158, 11, 0.8)',
+    warningLight: 'rgba(245, 158, 11, 0.2)',
+    danger: 'rgba(239, 68, 68, 0.8)',
+    dangerLight: 'rgba(239, 68, 68, 0.2)',
+    gray: 'rgba(107, 114, 128, 0.8)',
+    grayLight: 'rgba(107, 114, 128, 0.2)'
+};
+
+// Destroy chart instance
+function destroyChart(chart) {
+    if (chart) {
+        chart.destroy();
+    }
+}
+
+// Load analytics data and render charts
+async function loadAnalytics() {
+    showLoading(true);
+    try {
+        const days = parseInt(document.getElementById('analytics-range')?.value) || 7;
+
+        const [usage, hourly] = await Promise.all([
+            apiFetch(`/api/admin/analytics/driver-usage?days=${days}`),
+            apiFetch(`/api/admin/analytics/hourly?days=${days}`)
+        ]);
+
+        drawTopDriversChart(usage.drivers || []);
+        drawHourlyChart(hourly.hourly || []);
+    } catch (err) {
+        console.error('Analytics load failed:', err);
+        showToast('এনালিটিকস লোড ব্যর্থ', 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Draw top drivers chart (horizontal bar chart)
+function drawTopDriversChart(drivers) {
+    const canvas = document.getElementById('top-drivers-chart');
+    if (!canvas) return;
+
+    destroyChart(topDriversChart);
+
+    // Prepare data - sort by hours descending and take top 10
+    const sortedDrivers = [...drivers]
+        .sort((a, b) => b.hours - a.hours)
+        .slice(0, 10);
+
+    const ctx = canvas.getContext('2d');
+    const labels = sortedDrivers.map(d => {
+        const name = d.name.length > 15 ? d.name.substring(0, 15) + '...' : d.name;
+        return `${name} (${d.license})`;
+    });
+    const data = sortedDrivers.map(d => parseFloat(d.hours.toFixed(2)));
+
+    // Generate different colors for each bar
+    const backgroundColors = data.map((_, idx) => {
+        const alpha = 0.8 - (idx * 0.05);
+        return `rgba(59, 130, 246, ${alpha})`;
+    });
+
+    topDriversChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'ড্রাইভিং ঘণ্টা',
+                data: data,
+                backgroundColor: backgroundColors,
+                borderRadius: 4,
+                barThickness: 20
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const driver = sortedDrivers[context.dataIndex];
+                            return [
+                                `নাম: ${driver.name}`,
+                                `লাইসেন্স: ${driver.license}`,
+                                `ঘণ্টা: ${driver.hours.toFixed(2)}`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        font: { size: 10 }
+                    }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: (value) => value + 'h'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Draw hourly trend chart (line chart)
+function drawHourlyChart(hourlyData) {
+    const canvas = document.getElementById('trend-chart');
+    if (!canvas) return;
+
+    destroyChart(hourlyChart);
+
+    const ctx = canvas.getContext('2d');
+    const labels = hourlyData.map(h => `${h.hour}:00`);
+    const data = hourlyData.map(h => parseFloat(h.hours.toFixed(2)));
+
+    // Create gradient fill
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, 'rgba(245, 158, 11, 0.4)');
+    gradient.addColorStop(1, 'rgba(245, 158, 11, 0.0)');
+
+    hourlyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'ড্রাইভিং ঘণ্টা',
+                data: data,
+                borderColor: chartColors.warning,
+                backgroundColor: gradient,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: chartColors.warning,
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return `${context.parsed.y.toFixed(2)} ঘণ্টা`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+                    ticks: { 
+                        color: '#9ca3af',
+                        maxRotation: 45,
+                        minRotation: 45,
+                        font: { size: 10 }
+                    }
+                },
+                y: {
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: (value) => value + 'h'
+                    },
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+
+// Export analytics as CSV
+function exportAnalyticsCSV() {
+    const days = document.getElementById('analytics-range')?.value || 7;
+    window.location.href = `/api/admin/export/analytics?days=${days}&format=csv`;
+}
+
+
+// Resize charts on window resize
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        if (topDriversChart) topDriversChart.resize();
+        if (hourlyChart) hourlyChart.resize();
+    }, 250);
+});
+
+// Logs
+async function loadLogs() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/logs?limit=50');
+        const data = await res.json();
+        const container = document.getElementById('logs-list');
+        if (!data.logs || data.logs.length === 0) {
+            container.innerHTML = 'কোনো লোগ নেই';
+            return;
+        }
+        container.innerHTML = data.logs.map(l => `
+<div class="log-entry">
+<div class="log-time">${new Date(l.timestamp).toLocaleString('bn-BD')}</div>
+<div class="log-type ${l.type}">${l.type}</div>
+<div>${l.message} ${l.license ? `(${l.license})` : ''}</div>
+</div>
+`).join('');
+    } catch (err) {
+        showToast('লোগ লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Form: Add Driver
+document.getElementById('add-driver-form').addEventListener('submit', async (e) => {
+e.preventDefault();
+const formData = new FormData(e.target);
+const data = {
+license: formData.get('license'),
+name: formData.get('name'),
+pin: formData.get('pin'),
+vehicle: formData.get('vehicle')
+};
+const res = await fetch('/api/admin/add_driver', {
+method: 'POST',
+headers: {'Content-Type': 'application/json'},
+body: JSON.stringify(data)
+});
+const result = await res.json();
+alert(result.message);
+if (result.ok) {
+e.target.reset();
+refreshDrivers();
+}
+});
+
+// Initial load
+refreshDrivers();
+loadStats();
+
+// ── Configuration Management ─────────────────────────────────────
+
+let currentConfig = {};
+
+// Convert seconds to H:M:S string for display
+
+// ── Simplified System Configuration ──
+let sysPorts = [];
+let sysCurrentPort = null;
+let sysIsMock = true;
+
+// Helper: Parse "8:00" or "8:00:00" format to seconds
+function parseTimeToSeconds(str) {
+    if (!str) return 0;
+    const parts = str.split(':').map(Number);
+    if (parts.length === 2) {
+        return (parts[0] * 3600) + (parts[1] * 60);
+    } else if (parts.length === 3) {
+        return (parts[0] * 3600) + (parts[1] * 60) + parts[2];
+    }
+    return 0;
+}
+
+// Helper: Format seconds to "H:MM" string
+function formatSecondsToTime(seconds) {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    return `${h}:${m.toString().padStart(2, '0')}`;
+}
+
+// Load system config into UI
+async function loadSystemConfig() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/config');
+        const data = await res.json();
+
+        // Set time inputs
+        document.getElementById('sys-daily').value = formatSecondsToTime(data.hours.daily_limit_sec);
+        document.getElementById('sys-cont').value = formatSecondsToTime(data.hours.cont_limit_sec);
+        document.getElementById('sys-weekly').value = Math.round(data.hours.weekly_limit_sec / 3600);
+        document.getElementById('sys-rest').value = Math.round(data.hours.rest_required_sec / 60);
+        document.getElementById('sys-warn').value = Math.round(data.hours.warn_before_sec / 60);
+
+        // Set hardware controls
+        document.getElementById('sys-mock').checked = data.other.hardware_mock;
+        document.getElementById('sys-port').value = data.other.arduino_port || '';
+
+        // Update hardware status
+        sysIsMock = data.other.hardware_mock;
+        sysCurrentPort = data.other.arduino_port;
+        updateHwStatus();
+
+        showToast('কনফিগ লোড হয়েছে', 'success');
+    } catch (err) {
+        showToast('লোড ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Save system config from UI
+async function saveSystemConfig() {
+    showLoading(true);
+    try {
+        const dailySec = parseTimeToSeconds(document.getElementById('sys-daily').value);
+        const contSec = parseTimeToSeconds(document.getElementById('sys-cont').value);
+        const weeklyHours = parseInt(document.getElementById('sys-weekly').value) || 0;
+        const restMin = parseInt(document.getElementById('sys-rest').value) || 0;
+        const warnMin = parseInt(document.getElementById('sys-warn').value) || 0;
+
+        if (dailySec <= 0 || contSec <= 0 || weeklyHours <= 0 || restMin <= 0) {
+            showToast('সব ফিল্ড প্রয়োজন', 'danger');
+            return;
+        }
+
+        const payload = {
+            daily_limit_sec: dailySec,
+            cont_limit_sec: contSec,
+            weekly_limit_sec: weeklyHours * 3600,
+            rest_required_sec: restMin * 60,
+            warn_before_sec: warnMin * 60,
+            hardware_mock: document.getElementById('sys-mock').checked ? 1 : 0,
+            arduino_port: document.getElementById('sys-port').value
+        };
+
+        const res = await fetch('/api/admin/config', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        showToast(data.message, data.ok ? 'success' : 'danger');
+    } catch (err) {
+        showToast('সেভ ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Reset system config to defaults
+async function resetSystemConfig() {
+    if (!confirm('সব কনফিগ ডিফল্টে রিসেট করবেন?')) return;
+    showLoading(true);
+    try {
+        const res = await fetch('/api/admin/config/reset', { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message, 'success');
+        if (data.ok) {
+            setTimeout(loadSystemConfig, 500);
+        }
+    } catch (err) {
+        showToast('রিসেট ব্যর্থ: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Connect/Disconnect hardware
+async function connectHardware() {
+    const port = document.getElementById('sys-port').value;
+    if (sysIsMock) {
+        showToast('Mock mode: hardware connect needed', 'warning');
+        return;
+    }
+    if (!port) {
+        showToast('COM port select karo', 'danger');
+        return;
+    }
+
+    showLoading(true);
+    try {
+        const res = await fetch('/api/hardware/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ command: 'connect', port: port })
+        });
+        const data = await res.json();
+        if (data.success) {
+            sysCurrentPort = data.current_port;
+            sysIsMock = data.is_mock;
+            showToast(data.message, 'success');
+            updateHwStatus();
+        } else {
+            showToast(data.message, 'danger');
+        }
+    } catch (err) {
+        showToast('Connection error: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Refresh available ports
+async function refreshPorts() {
+    showLoading(true);
+    try {
+        const res = await fetch('/api/hardware/ports');
+        const data = await res.json();
+        sysPorts = data.ports;
+        sysCurrentPort = data.current;
+        sysIsMock = data.mock;
+
+        const select = document.getElementById('sys-port');
+        select.innerHTML = '<option value="">-- Select Port --</option>';
+        data.ports.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.device;
+            opt.textContent = `${p.device} (${p.description})`;
+            if (p.device === data.current) opt.selected = true;
+            select.appendChild(opt);
+        });
+
+        updateHwStatus();
+    } catch (err) {
+        showToast('Failed to load ports: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Update hardware status display
+function updateHwStatus() {
+    const txt = document.getElementById('hw-status-text');
+    if (sysIsMock) {
+        txt.innerHTML = '<strong>স্ট্যাটাস:</strong> 🔵 Mock Mode (সিমুলেশন)';
+        txt.style.color = 'var(--am)';
+    } else if (sysCurrentPort) {
+        txt.innerHTML = `<strong>স্ট্যাটাস:</strong> ⚡ Real Hardware — ${sysCurrentPort}`;
+        txt.style.color = 'var(--gn)';
+    } else {
+        txt.innerHTML = '<strong>স্ট্যাটাস:</strong> −− Not Connected';
+        txt.style.color = 'var(--mt)';
+    }
+}
+
+// Send hardware command (for LED test)
+async function sendHwCmd(command) {
+    if (sysIsMock) {
+        showToast(`Mock mode: ${command} would be sent`, 'info');
+        return;
+    }
+    showLoading(true);
+    try {
+        const res = await fetch('/api/hardware/test', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ command: command })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`${command} → ${data.message}`, 'success');
+        } else {
+            showToast(data.message, 'danger');
+        }
+    } catch (err) {
+        showToast('Command failed: ' + err.message, 'danger');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Initialize - load data for currently visible section
+document.addEventListener('DOMContentLoaded', function() {
+    const activeNav = document.querySelector('.nav-item.active');
+    if (activeNav) {
+        const section = activeNav.dataset.section;
+        if (section === 'drivers') refreshDrivers();
+        if (section === 'stats') loadStats();
+        if (section === 'logs') loadLogs();
+        if (section === 'analytics') loadAnalytics();
+        if (section === 'system') loadSystemConfig();
+    }
+});
+
+// Logout handler
+document.getElementById('btn-logout').addEventListener('click', async () => {
+    if (confirm('লগআউট করতে চান?')) {
+        try {
+            const res = await fetch('/admin/logout', { method: 'POST' });
+            if (res.ok) {
+                window.location.href = '/admin/login';
+            } else {
+                alert('লগআউট ব্যর্থ হয়েছে');
+            }
+        } catch (err) {
+            alert('লগআউট ব্যর্থ হয়েছে: ' + err.message);
+        }
+    }
+});
+
+</script>
+</body>
+</html>

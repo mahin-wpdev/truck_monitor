@@ -3,6 +3,7 @@ setup_db.py — প্রথমবার ডেটাবেজ ও ড্রা�
 চালান: python setup_db.py
 """
 import hashlib
+import binascii
 import os
 import sys
 
@@ -15,7 +16,15 @@ from database import init_db, add_driver, get_all_drivers, set_config
 
 
 def hash_pin(pin: str) -> str:
+    """Hash driver PIN using SHA256 (for backward compatibility)"""
     return hashlib.sha256(pin.encode()).hexdigest()
+
+
+def hash_admin_password(password: str, iterations: int = 100000) -> str:
+    """Hash admin password using PBKDF2-HMAC(SHA256) for better security"""
+    salt = os.urandom(16)
+    pwd_hash = hashlib.pbkdf2_hmac('sha256', password.encode('utf-8'), salt, iterations)
+    return f"pbkdf2_sha256${iterations}${binascii.hexlify(salt).decode()}${binascii.hexlify(pwd_hash).decode()}"
 
 
 def setup():
@@ -70,13 +79,19 @@ def setup():
 
     print(f"\n✓ {added} নতুন ড্রাইভার যোগ করা হয়েছে")
 
-    # Set default admin password (change after first login!)
-    import hashlib
-    default_admin_password = "admin123"
-    admin_password_hash = hashlib.sha256(default_admin_password.encode()).hexdigest()
+    # Generate a secure random admin password
+    import secrets
+    import string
+
+    # Generate 16-character random password with letters, digits, and punctuation
+    alphabet = string.ascii_letters + string.digits + "!@#$%^&*"
+    default_admin_password = ''.join(secrets.choice(alphabet) for _ in range(16))
+    admin_password_hash = hash_admin_password(default_admin_password)
     set_config('admin_password_hash', admin_password_hash)
-    print(f"\n🔐 Default admin password set to: '{default_admin_password}'")
-    print("   ⚠️  Change this immediately after first login via admin settings!")
+    print(f"\n🔐 A secure random admin password has been generated:")
+    print(f"   👉  {default_admin_password}")
+    print("   ⚠️  Save this password! It will NOT be shown again.")
+    print("   📝  Change it after first login via admin settings!")
 
     # faces ফোল্ডার
     faces_dir = os.path.join(os.path.dirname(__file__), "faces")

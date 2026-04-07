@@ -166,6 +166,10 @@ class FaceEngine:
             if not face_locs:
                 return False, 0.0, "ক্যামেরায় কোনো মুখ পাওয়া যায়নি"
 
+            # Security: reject if multiple faces detected (could be impersonation)
+            if len(face_locs) > 1:
+                return False, 0.0, f"ছবিতে {len(face_locs)}টি মুখ পাওয়া গেছে — শুধু ஒক mặt ব্যবহার করুন"
+
             unknown_encs = self._fr.face_encodings(img_rgb, face_locs)
             if not unknown_encs:
                 return False, 0.0, "মুখের বৈশিষ্ট্য বিশ্লেষণ ব্যর্থ"
